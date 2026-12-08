@@ -67,13 +67,21 @@ jobs:
         run: uv run --frozen --only-group dev python scripts/build_site.py
 
       # gh-pages holds only rendered output. Its history is kept, so each
-      # published version of the site stays recoverable.
+      # published version of the site stays recoverable. On the first publish
+      # the branch does not exist yet, so it starts as an empty orphan branch.
       - name: Check out the published site
         if: steps.executed.outputs.present == 'true'
-        uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-          path: _pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" gh-pages > /dev/null; then
+            git clone --quiet --branch gh-pages --single-branch "$remote" _pages
+          else
+            git init --quiet --initial-branch gh-pages _pages
+            git -C _pages remote add origin "$remote"
+            touch _pages/.nojekyll
+          fi
 
       - name: Publish to gh-pages
         if: steps.executed.outputs.present == 'true'
