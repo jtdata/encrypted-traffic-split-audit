@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The validation checklist | Why random splits lie about encrypted traffic</title>
+<meta name="description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta name="author" content="JT Moeller">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The validation checklist | Why random splits lie about encrypted traffic">
+<meta property="og:description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta property="og:url" content="https://jtdata.github.io/encrypted-traffic-split-audit/checklist.html">
+<meta property="og:image" content="https://jtdata.github.io/encrypted-traffic-split-audit/assets/the_gap.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141D26'/%3E%3Crect x='6' y='8' width='8' height='18' fill='%23D6349C'/%3E%3Crect x='18' y='14' width='8' height='12' fill='%23D98E04'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="site-nav" aria-label="Site">
+  <input type="checkbox" id="nav-toggle" class="vh">
+  <div class="navhead">
+    <a class="brand" href="index.html">Why random splits lie about encrypted traffic</a>
+    <label for="nav-toggle" class="btn menu-btn">Menu</label>
+  </div>
+  <div class="navbody">
+    <div class="sub">A split-protocol audit of encrypted-traffic classification. Every
+    number is computed by the notebook it appears in.</div>
+    <ol><li><a class="item" href="index.html">Summary and headline results</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The illusion</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a class="item" href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">The mechanism and the gap</span></div><ol><li><a class="item" href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a class="item" href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">Beyond accuracy</span></div><ol><li><a class="item" href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a class="item" href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a class="item" href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">Generalisation</span></div><ol><li><a class="item" href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol>
+    <div class="grouplabel">Reusable artifacts</div>
+    <ol><li><a class="item active" href="checklist.html">The validation checklist</a></li><li><a class="item" href="practice.html">What it means in practice</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
+      <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
+      <li><a class="item" href="https://github.com/jtdata/encrypted-traffic-split-audit">Source on GitHub</a></li>
+    </ol>
+    <div class="author-card">
+      <span class="name">JT Moeller</span>
+      <span class="role">Data scientist</span>
+      <p>Model validation and leakage auditing for security data. Built to be reproduced, not skimmed.</p>
+      <div class="links"><a href="https://github.com/jtdata">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+<div id="site-main">
+<div class="md-page"><h1>Validating an encrypted-traffic classifier: a checklist</h1>
+<p>Eight checks for anyone evaluating, reviewing or buying a classifier that
+labels encrypted network traffic. Each one names the failure it catches and
+the notebook in this repo where that failure was measured. None needs this
+repo's code: they apply to any traffic dataset built from captured sessions.</p>
+<p>The common thread is that traffic data comes in clumps. Windows come from
+connections, connections from capture sessions, sessions from a handful of
+people, servers and days. A test set that shares a clump with the training set
+measures recognition of that clump, not the task.</p>
+<div class="toolbar"><button class="btn" type="button" onclick="window.print()">Print or save as PDF</button><a class="btn" href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/checklist.md">View as Markdown on GitHub</a></div><ol class="toc"><li><a href="#1-find-the-unit-that-produced-the-data-before-you-split-it">Find the unit that produced the data before you split it</a></li><li><a href="#2-measure-how-much-the-rows-of-one-unit-resemble-each-other">Measure how much the rows of one unit resemble each other</a></li><li><a href="#3-hold-out-the-unit-and-report-the-gap">Hold out the unit, and report the gap</a></li><li><a href="#4-resample-the-unit-not-the-row-for-intervals">Resample the unit, not the row, for intervals</a></li><li><a href="#5-use-macro-f1-and-per-class-recall-not-accuracy-alone">Use macro-F1 and per-class recall, not accuracy alone</a></li><li><a href="#6-choose-the-model-on-the-honest-split">Choose the model on the honest split</a></li><li><a href="#7-calibrate-uncertainty-on-data-the-model-has-never-seen">Calibrate uncertainty on data the model has never seen</a></li><li><a href="#8-test-what-changes-after-deployment-and-plan-for-drift">Test what changes after deployment, and plan for drift</a></li></ol><h2 id="1-find-the-unit-that-produced-the-data-before-you-split-it">1. Find the unit that produced the data before you split it</h2>
+<p><strong>Catches:</strong> a random split over windows or flows that puts pieces of one
+session on both sides.</p>
+<p>Ask what produced each row: a connection, a capture file, a user session, a
+server. If the dataset does not ship that identifier, recover it before
+modelling. In VNAT the window table carries no connection or recording ID;
+<code>01_sessions_behind_the_windows</code> rebuilds them from the packets.</p>
+<h2 id="2-measure-how-much-the-rows-of-one-unit-resemble-each-other">2. Measure how much the rows of one unit resemble each other</h2>
+<p><strong>Catches:</strong> assuming rows are independent when they are near-duplicates.</p>
+<p>Compare each test row's nearest training neighbour under a random split and
+under a grouped split, and try to identify the recording a row came from. If
+recordings are easy to identify, a random split rewards memory.
+<code>03_recording_fingerprints</code> does both.</p>
+<h2 id="3-hold-out-the-unit-and-report-the-gap">3. Hold out the unit, and report the gap</h2>
+<p><strong>Catches:</strong> a headline score that is partly recognition.</p>
+<p>Score the same model under the random split and under a split that holds out
+whole recordings (or servers, or days). Report both and the difference, with
+intervals. The difference is the part of the headline the deployment will not
+see. <code>04_the_gap</code>.</p>
+<h2 id="4-resample-the-unit-not-the-row-for-intervals">4. Resample the unit, not the row, for intervals</h2>
+<p><strong>Catches:</strong> confidence intervals that are far too narrow.</p>
+<p>Rows of one recording are correlated, so bootstrapping rows overstates
+precision. Resample recordings (or servers) within each split.
+ADR-0011 and <code>04_the_gap</code>.</p>
+<h2 id="5-use-macro-f1-and-per-class-recall-not-accuracy-alone">5. Use macro-F1 and per-class recall, not accuracy alone</h2>
+<p><strong>Catches:</strong> a dominant class hiding the failure of a rare, important one.</p>
+<p>When one class is most of the traffic, accuracy and micro-F1 mostly measure
+that class. Report macro-F1 and recall per class, and look at what the rare
+classes are confused with. In VNAT the remote-access class (C2) carries most
+of the damage. <code>04_the_gap</code>, <code>05_models_under_honest_splits</code>.</p>
+<h2 id="6-choose-the-model-on-the-honest-split">6. Choose the model on the honest split</h2>
+<p><strong>Catches:</strong> a model ranking that reverses once memory is removed.</p>
+<p>Compare model families on the grouped split, with the same splits for every
+model and no family tuned more than another. On the random split the models
+differ by less than the split can resolve, and the ranking it gives can be
+the wrong one. <code>05_models_under_honest_splits</code>.</p>
+<h2 id="7-calibrate-uncertainty-on-data-the-model-has-never-seen">7. Calibrate uncertainty on data the model has never seen</h2>
+<p><strong>Catches:</strong> a &quot;5% false-alarm&quot; threshold that flags far more than 5% in
+production.</p>
+<p>A p-value or a conformal guarantee holds only if the calibration data is
+exchangeable with what the model will meet. Calibration windows drawn from
+training recordings are not. Calibrate on held-out recordings, and test
+out-of-distribution scores against new recordings of known traffic, not
+against training data. <code>06_knowing_when_it_does_not_know</code>.</p>
+<h2 id="8-test-what-changes-after-deployment-and-plan-for-drift">8. Test what changes after deployment, and plan for drift</h2>
+<p><strong>Catches:</strong> a model that is robust only to changes it was retrained on.</p>
+<p>Separate &quot;retrained on the changed traffic&quot; from &quot;trained before the change&quot;.
+Test padding, timing jitter and a later time period, and watch the data
+pipeline itself: a change in the flow exporter can break a model overnight.
+<code>07_robustness</code>, <code>08_generalisation</code>.</p>
+</div>
+<div id="pager"><a href="08_generalisation.html"><span class="lbl">Previous</span>Generalisation: real ISP traffic and time</a><a href="practice.html" style="text-align:right"><span class="lbl">Next</span>What it means in practice</a></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('code-toggle');
+  if (!btn) return;
+  var folds = document.querySelectorAll('details.code-fold');
+  if (!folds.length) { btn.style.display = 'none'; return; }
+  function set(open) {
+    folds.forEach(function (d) { d.open = open; });
+    btn.textContent = open ? 'Hide all code' : 'Show all code';
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    try { localStorage.setItem('showCode', open ? '1' : '0'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('showCode'); } catch (e) {}
+  if (saved === '1') set(true);
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-pressed') !== 'true');
+  });
+})();
+</script>
+</body>
+</html>

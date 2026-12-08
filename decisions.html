@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision records (ADRs) | Why random splits lie about encrypted traffic</title>
+<meta name="description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta name="author" content="JT Moeller">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Decision records (ADRs) | Why random splits lie about encrypted traffic">
+<meta property="og:description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta property="og:url" content="https://jtdata.github.io/encrypted-traffic-split-audit/decisions.html">
+<meta property="og:image" content="https://jtdata.github.io/encrypted-traffic-split-audit/assets/the_gap.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141D26'/%3E%3Crect x='6' y='8' width='8' height='18' fill='%23D6349C'/%3E%3Crect x='18' y='14' width='8' height='12' fill='%23D98E04'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="site-nav" aria-label="Site">
+  <input type="checkbox" id="nav-toggle" class="vh">
+  <div class="navhead">
+    <a class="brand" href="index.html">Why random splits lie about encrypted traffic</a>
+    <label for="nav-toggle" class="btn menu-btn">Menu</label>
+  </div>
+  <div class="navbody">
+    <div class="sub">A split-protocol audit of encrypted-traffic classification. Every
+    number is computed by the notebook it appears in.</div>
+    <ol><li><a class="item" href="index.html">Summary and headline results</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The illusion</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a class="item" href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">The mechanism and the gap</span></div><ol><li><a class="item" href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a class="item" href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">Beyond accuracy</span></div><ol><li><a class="item" href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a class="item" href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a class="item" href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">Generalisation</span></div><ol><li><a class="item" href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol>
+    <div class="grouplabel">Reusable artifacts</div>
+    <ol><li><a class="item" href="checklist.html">The validation checklist</a></li><li><a class="item" href="practice.html">What it means in practice</a></li><li><a class="item active" href="decisions.html">Decision records (ADRs)</a></li>
+      <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
+      <li><a class="item" href="https://github.com/jtdata/encrypted-traffic-split-audit">Source on GitHub</a></li>
+    </ol>
+    <div class="author-card">
+      <span class="name">JT Moeller</span>
+      <span class="role">Data scientist</span>
+      <p>Model validation and leakage auditing for security data. Built to be reproduced, not skimmed.</p>
+      <div class="links"><a href="https://github.com/jtdata">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+<div id="site-main">
+<div class="md-page"><h1>Architecture Decision Records</h1>
+<p>Decisions that closed off a real alternative, recorded when they were made.</p>
+<p>Use the <code>adr</code> skill to add one. Never edit an accepted ADR's substance.
+Supersede it with a new record and link both ways.</p>
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Decision</th>
+  <th>Status</th>
+  <th>Date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0001-record-architecture-decisions.md">0001</a></td>
+  <td>Record architecture decisions</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0002-standards-vendored-from-first-project.md">0002</a></td>
+  <td>Standards vendored from <code>churn-temporal-validation</code>; divergence only by ADR</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0003-dataset-selection.md">0003</a></td>
+  <td>Start on VNAT; add CESNET-TLS-Year22 for the temporal question; reject ISCXVPN2016</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0004-grouped-validation-is-the-default.md">0004</a></td>
+  <td>Validation is grouped by capture file by default, not temporal</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0005-notebooks-narrate-src-implements.md">0005</a></td>
+  <td>Notebooks narrate, <code>src/</code> implements, jupytext pairs them</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0006-mlflow-local-file-store.md">0006</a></td>
+  <td>MLflow local file store during development</td>
+  <td>Superseded by 0010</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0007-pandas-for-vnat-scale.md">0007</a></td>
+  <td>VNAT in pandas and NumPy; the CESNET engine is decided later</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0008-window-rebuild-and-linkage.md">0008</a></td>
+  <td>Session identity recovered by rebuilding windows and linking on exact shared values</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0009-lightgbm-fixed-for-protocol-comparisons.md">0009</a></td>
+  <td>One untuned LightGBM is held fixed for every protocol comparison</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0010-mlflow-local-sqlite-store.md">0010</a></td>
+  <td>MLflow tracks to a local SQLite store, not a file store</td>
+  <td>Accepted</td>
+  <td>2026-12-03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0011-recording-level-bootstrap-intervals.md">0011</a></td>
+  <td>Confidence intervals resample capture files within each trial</td>
+  <td>Accepted</td>
+  <td>2026-12-04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0012-neural-model-families-in-pytorch.md">0012</a></td>
+  <td>Notebook 05's neural models are fixed in advance and built in PyTorch</td>
+  <td>Accepted</td>
+  <td>2026-12-04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0013-ood-evaluation-protocol.md">0013</a></td>
+  <td>Out-of-distribution scores are tested per held-out application, calibrated two ways</td>
+  <td>Accepted</td>
+  <td>2026-12-04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0014-reimplemented-features-for-perturbation.md">0014</a></td>
+  <td>Perturbation tests recompute the paper's features from packets</td>
+  <td>Accepted</td>
+  <td>2026-12-04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0015-cesnet-engine-pandas-duckdb.md">0015</a></td>
+  <td>CESNET-TLS-Year22 sampled per period with DataZoo, processed in pandas and DuckDB</td>
+  <td>Accepted</td>
+  <td>2026-12-07</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0016-cesnet-model-and-grouping.md">0016</a></td>
+  <td>Notebook 08 groups by server address and uses a packet-and-flow CNN</td>
+  <td>Accepted</td>
+  <td>2026-12-07</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/jtdata/encrypted-traffic-split-audit/blob/main/docs/adr/0017-site-reuses-churn-builder.md">0017</a></td>
+  <td>The case-study site reuses the churn project's builder and CI pipeline</td>
+  <td>Accepted</td>
+  <td>2026-12-08</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="pager"><a href="practice.html"><span class="lbl">Previous</span>What it means in practice</a><span></span></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('code-toggle');
+  if (!btn) return;
+  var folds = document.querySelectorAll('details.code-fold');
+  if (!folds.length) { btn.style.display = 'none'; return; }
+  function set(open) {
+    folds.forEach(function (d) { d.open = open; });
+    btn.textContent = open ? 'Hide all code' : 'Show all code';
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    try { localStorage.setItem('showCode', open ? '1' : '0'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('showCode'); } catch (e) {}
+  if (saved === '1') set(true);
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-pressed') !== 'true');
+  });
+})();
+</script>
+</body>
+</html>

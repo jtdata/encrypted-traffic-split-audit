@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robustness | Why random splits lie about encrypted traffic</title>
+<meta name="description" content="Beyond accuracy: Models, uncertainty and robustness. How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta name="author" content="JT Moeller">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Robustness | Why random splits lie about encrypted traffic">
+<meta property="og:description" content="Beyond accuracy: Models, uncertainty and robustness. How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta property="og:url" content="https://jtdata.github.io/encrypted-traffic-split-audit/07_robustness.html">
+<meta property="og:image" content="https://jtdata.github.io/encrypted-traffic-split-audit/assets/the_gap.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141D26'/%3E%3Crect x='6' y='8' width='8' height='18' fill='%23D6349C'/%3E%3Crect x='18' y='14' width='8' height='12' fill='%23D98E04'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="notebook.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="site-nav" aria-label="Site">
+  <input type="checkbox" id="nav-toggle" class="vh">
+  <div class="navhead">
+    <a class="brand" href="index.html">Why random splits lie about encrypted traffic</a>
+    <label for="nav-toggle" class="btn menu-btn">Menu</label>
+  </div>
+  <div class="navbody">
+    <div class="sub">A split-protocol audit of encrypted-traffic classification. Every
+    number is computed by the notebook it appears in.</div>
+    <ol><li><a class="item" href="index.html">Summary and headline results</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The illusion</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a class="item" href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">The mechanism and the gap</span></div><ol><li><a class="item" href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a class="item" href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">Beyond accuracy</span></div><ol><li><a class="item" href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a class="item" href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a class="item active" href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">Generalisation</span></div><ol><li><a class="item" href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol>
+    <div class="grouplabel">Reusable artifacts</div>
+    <ol><li><a class="item" href="checklist.html">The validation checklist</a></li><li><a class="item" href="practice.html">What it means in practice</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
+      <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
+      <li><a class="item" href="https://github.com/jtdata/encrypted-traffic-split-audit">Source on GitHub</a></li>
+    </ol>
+    <div class="author-card">
+      <span class="name">JT Moeller</span>
+      <span class="role">Data scientist</span>
+      <p>Model validation and leakage auditing for security data. Built to be reproduced, not skimmed.</p>
+      <div class="links"><a href="https://github.com/jtdata">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+<div id="site-main">
+<div class="page-top"><span class="crumb">Chapter 3 &middot; <b>Beyond accuracy</b> &middot; part 3 of 3</span><button class="btn" id="code-toggle" type="button" aria-pressed="false">Show all code</button></div>
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=85edad70">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_title" data-mime-type="text/markdown">
+<h1 id="07-Robustness">07 Robustness<a class="anchor-link" href="#07-Robustness">¶</a></h1>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bcbd199f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_brief" data-mime-type="text/markdown">
+<p><strong>Question this notebook answers:</strong> The paper padded every packet to 1500
+bytes, retrained, and reported "a marginal drop" (micro-F1 0.982 to 0.971)
+on its random window split. Does that hold on unseen recordings? And what
+happens when traffic changes <em>after</em> a model is deployed: padding switched
+on, or timing jitter from a different network path, which the paper did not
+test?</p>
+<p><strong>Consumes:</strong> <code>data/processed/vnat_analysis.parquet</code> and, on first run, the
+raw packets (about 6 GB of memory) to build
+<code>data/processed/vnat_perturbed.npz</code>.</p>
+<p><strong>Produces:</strong> <code>reports/results_07.json</code>, <code>reports/figures/robustness.png</code>.</p>
+<p><strong>Runtime:</strong> About 40 minutes on two CPU cores, plus about 15 minutes the
+first time to recompute features for every perturbation.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d8eb8e33">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Testing perturbations needs the features recomputed from perturbed packets,
+and the release ships features without the code that made them.
+<code>etaudit.features</code> reimplements them (ADR-0014); the first section checks
+that reimplementation against the released values before anything relies on
+it.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8fea0061">
+<details class="code-fold">
+<summary><span class="fold-kind">Imports and setup</span><span class="fold-n">19 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLASSES</span><span class="p">,</span> <span class="n">PATHS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.experiment</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_protocol</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">feature_columns</span><span class="p">,</span> <span class="n">make_lgbm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.neural</span><span class="w"> </span><span class="kn">import</span> <span class="n">PacketSequenceCNN</span><span class="p">,</span> <span class="n">PrototypicalNetwork</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODEL_COLOURS</span><span class="p">,</span> <span class="n">MODEL_LABELS</span><span class="p">,</span> <span class="n">set_style</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.prepare</span><span class="w"> </span><span class="kn">import</span> <span class="n">ANALYSIS_PARQUET</span><span class="p">,</span> <span class="n">build_sequences</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.reporting</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_results</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.robustness</span><span class="w"> </span><span class="kn">import</span> <span class="n">PERTURBATIONS</span><span class="p">,</span> <span class="n">build_perturbed_inputs</span><span class="p">,</span> <span class="n">run_shift</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etaudit.splits</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+
+<span class="n">set_style</span><span class="p">()</span>
+<span class="n">analysis</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">ANALYSIS_PARQUET</span><span class="p">)</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">feature_columns</span><span class="p">(</span><span class="n">analysis</span><span class="p">)</span>
+<span class="n">inputs</span> <span class="o">=</span> <span class="n">build_perturbed_inputs</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
+<span class="n">released</span> <span class="o">=</span> <span class="n">analysis</span><span class="p">[</span><span class="n">features</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">recomputed</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">][</span><span class="s2">"features"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">PERTURBATIONS</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>['clean', 'padded_1500', 'jitter_1ms', 'jitter_10ms', 'jitter_50ms']</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f74fd0d0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Does-the-reimplementation-reproduce-the-released-features?">Does the reimplementation reproduce the released features?<a class="anchor-link" href="#Does-the-reimplementation-reproduce-the-released-features?">¶</a></h2><p>Per feature, the share of windows where the recomputed value matches the
+released one to within 0.1% (relative, with an absolute floor of 0.001), and
+the median absolute difference. The released values are stored as 32-bit
+floats, so exact equality is not expected.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e285f361">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">14 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">released</span><span class="p">))</span>
+<span class="n">agree</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">recomputed</span> <span class="o">-</span> <span class="n">released</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span>
+<span class="n">agreement</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"share_matching"</span><span class="p">:</span> <span class="n">agree</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s2">"median_abs_diff"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">recomputed</span> <span class="o">-</span> <span class="n">released</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+    <span class="p">},</span>
+    <span class="n">index</span><span class="o">=</span><span class="n">features</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">family</span> <span class="o">=</span> <span class="n">agreement</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">r</span><span class="s2">"_\d+$"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"^(in|out|flow)_"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
+<span class="n">by_family</span> <span class="o">=</span> <span class="n">agreement</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">family</span><span class="p">)[</span><span class="s2">"share_matching"</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"min"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">])</span>
+<span class="n">by_family</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"min"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>min</th>
+<th>mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>shannon_entropy</th>
+<td>0.9801</td>
+<td>0.9917</td>
+</tr>
+<tr>
+<th>log_mean_abs_detail_coeffs</th>
+<td>0.9818</td>
+<td>0.9892</td>
+</tr>
+<tr>
+<th>log_std_dev_detail_coeffs</th>
+<td>0.9877</td>
+<td>0.9917</td>
+</tr>
+<tr>
+<th>rel_eng</th>
+<td>0.9917</td>
+<td>0.9968</td>
+</tr>
+<tr>
+<th>iat_std_dev</th>
+<td>0.9935</td>
+<td>0.9936</td>
+</tr>
+<tr>
+<th>active_mean</th>
+<td>0.9964</td>
+<td>0.9964</td>
+</tr>
+<tr>
+<th>log_bytes_per_sec</th>
+<td>0.9968</td>
+<td>0.9968</td>
+</tr>
+<tr>
+<th>active_max</th>
+<td>0.9972</td>
+<td>0.9972</td>
+</tr>
+<tr>
+<th>active_min</th>
+<td>0.9974</td>
+<td>0.9974</td>
+</tr>
+<tr>
+<th>iat_mean</th>
+<td>0.9977</td>
+<td>0.9978</td>
+</tr>
+<tr>
+<th>active_std_dev</th>
+<td>0.9985</td>
+<td>0.9985</td>
+</tr>
+<tr>
+<th>iat_min</th>
+<td>0.9993</td>
+<td>0.9996</td>
+</tr>
+<tr>
+<th>iat_max</th>
+<td>0.9994</td>
+<td>0.9996</td>
+</tr>
+<tr>
+<th>idle_mean</th>
+<td>0.9996</td>
+<td>0.9996</td>
+</tr>
+<tr>
+<th>idle_std_dev</th>
+<td>0.9996</td>
+<td>0.9996</td>
+</tr>
+<tr>
+<th>idle_min</th>
+<td>0.9997</td>
+<td>0.9997</td>
+</tr>
+<tr>
+<th>log_total_incoming_bytes</th>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<th>idle_max</th>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<th>log_total_outgoing_bytes</th>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<th>log_total_incoming_packets</th>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<th>log_total_outgoing_packets</th>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b8c78b4d">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">9 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">window_agree</span> <span class="o">=</span> <span class="n">agree</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">reimplementation</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"features_matching_99pct_of_windows"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">agreement</span><span class="p">[</span><span class="s2">"share_matching"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.99</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+    <span class="s2">"n_features"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">features</span><span class="p">),</span>
+    <span class="s2">"windows_matching_every_feature"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">window_agree</span><span class="p">),</span>
+    <span class="s2">"worst_feature"</span><span class="p">:</span> <span class="n">agreement</span><span class="p">[</span><span class="s2">"share_matching"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">(),</span>
+    <span class="s2">"worst_feature_share"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">agreement</span><span class="p">[</span><span class="s2">"share_matching"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
+<span class="p">}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">reimplementation</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>features_matching_99pct_of_windows                      100
+n_features                                              125
+windows_matching_every_feature                     0.942362
+worst_feature                         in_shannon_entropy_12
+worst_feature_share                                0.980122
+dtype: object</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=94b65aaa">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The clean packet sequences must also be the ones notebook 05 used.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=f3fa60e4">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">1 line</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">inputs</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">][</span><span class="s2">"sequences"</span><span class="p">],</span> <span class="n">build_sequences</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=63182c42">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>And a model trained on the recomputed features should score like one
+trained on the released features, on the same splits. If it does, the
+perturbation results below speak for the paper's feature set.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ebb51d51">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">9 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">lgbm_released</span> <span class="o">=</span> <span class="n">run_protocol</span><span class="p">(</span><span class="n">analysis</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">Protocol</span><span class="o">.</span><span class="n">CAPTURE</span><span class="p">,</span> <span class="n">make_lgbm</span><span class="p">)</span>
+<span class="n">lgbm_recomputed</span> <span class="o">=</span> <span class="n">run_protocol</span><span class="p">(</span><span class="n">analysis</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">Protocol</span><span class="o">.</span><span class="n">CAPTURE</span><span class="p">,</span> <span class="n">make_lgbm</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">recomputed</span><span class="p">)</span>
+<span class="n">sanity</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"released"</span><span class="p">:</span> <span class="n">lgbm_released</span><span class="o">.</span><span class="n">trials</span><span class="p">[[</span><span class="s2">"micro_f1"</span><span class="p">,</span> <span class="s2">"macro_f1"</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="s2">"recomputed"</span><span class="p">:</span> <span class="n">lgbm_recomputed</span><span class="o">.</span><span class="n">trials</span><span class="p">[[</span><span class="s2">"micro_f1"</span><span class="p">,</span> <span class="s2">"macro_f1"</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="n">sanity</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>released</th>
+<th>recomputed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>micro_f1</th>
+<td>0.9246</td>
+<td>0.9273</td>
+</tr>
+<tr>
+<th>macro_f1</th>
+<td>0.8756</td>
+<td>0.8808</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fd1bac79">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="The-paper's-padding-test,-under-both-protocols">The paper's padding test, under both protocols<a class="anchor-link" href="#The-paper's-padding-test,-under-both-protocols">¶</a></h2><p>The paper's procedure: set every packet to 1500 bytes before computing
+features, then train and test as usual. Retraining means the model never
+sees real sizes. Run here for LightGBM under the random window split (the
+paper's setting) and the capture split, and for the packet CNN under the
+capture split. Ten splits each, the same splits as everywhere else.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e0ee135e">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">38 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">padded_X</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"padded_1500"</span><span class="p">][</span><span class="s2">"features"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">retrained</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="p">(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"window"</span><span class="p">,</span> <span class="s2">"clean"</span><span class="p">):</span> <span class="n">run_protocol</span><span class="p">(</span>
+        <span class="n">analysis</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">Protocol</span><span class="o">.</span><span class="n">WINDOW</span><span class="p">,</span> <span class="n">make_lgbm</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">recomputed</span>
+    <span class="p">),</span>
+    <span class="p">(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"window"</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">):</span> <span class="n">run_protocol</span><span class="p">(</span>
+        <span class="n">analysis</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">Protocol</span><span class="o">.</span><span class="n">WINDOW</span><span class="p">,</span> <span class="n">make_lgbm</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">padded_X</span>
+    <span class="p">),</span>
+    <span class="p">(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"capture"</span><span class="p">,</span> <span class="s2">"clean"</span><span class="p">):</span> <span class="n">lgbm_recomputed</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"capture"</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">):</span> <span class="n">run_protocol</span><span class="p">(</span>
+        <span class="n">analysis</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">Protocol</span><span class="o">.</span><span class="n">CAPTURE</span><span class="p">,</span> <span class="n">make_lgbm</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">padded_X</span>
+    <span class="p">),</span>
+    <span class="p">(</span><span class="s2">"packet_cnn"</span><span class="p">,</span> <span class="s2">"capture"</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">):</span> <span class="n">run_protocol</span><span class="p">(</span>
+        <span class="n">analysis</span><span class="p">,</span>
+        <span class="n">features</span><span class="p">,</span>
+        <span class="n">Protocol</span><span class="o">.</span><span class="n">CAPTURE</span><span class="p">,</span>
+        <span class="n">PacketSequenceCNN</span><span class="p">,</span>
+        <span class="n">inputs</span><span class="o">=</span><span class="n">inputs</span><span class="p">[</span><span class="s2">"padded_1500"</span><span class="p">][</span><span class="s2">"sequences"</span><span class="p">],</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+<span class="n">padding_rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">protocol</span><span class="p">,</span> <span class="n">condition</span><span class="p">),</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">retrained</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">metric</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"micro_f1"</span><span class="p">,</span> <span class="s2">"macro_f1"</span><span class="p">):</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">trials</span><span class="p">[</span><span class="n">metric</span><span class="p">]</span>
+        <span class="n">padding_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"model"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span>
+                <span class="s2">"protocol"</span><span class="p">:</span> <span class="n">protocol</span><span class="p">,</span>
+                <span class="s2">"condition"</span><span class="p">:</span> <span class="n">condition</span><span class="p">,</span>
+                <span class="s2">"metric"</span><span class="p">:</span> <span class="n">metric</span><span class="p">,</span>
+                <span class="s2">"mean"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                <span class="s2">"std"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+<span class="n">padding</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">padding_rows</span><span class="p">)</span>
+<span class="n">padding</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"protocol"</span><span class="p">,</span> <span class="s2">"metric"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+
+    .dataframe thead tr:last-of-type th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th colspan="2" halign="left">mean</th>
+<th colspan="2" halign="left">std</th>
+</tr>
+<tr>
+<th></th>
+<th></th>
+<th>condition</th>
+<th>clean</th>
+<th>padded_1500</th>
+<th>clean</th>
+<th>padded_1500</th>
+</tr>
+<tr>
+<th>model</th>
+<th>protocol</th>
+<th>metric</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th rowspan="4" valign="top">lightgbm</th>
+<th rowspan="2" valign="top">capture</th>
+<th>macro_f1</th>
+<td>0.8808</td>
+<td>0.8619</td>
+<td>0.0575</td>
+<td>0.0720</td>
+</tr>
+<tr>
+<th>micro_f1</th>
+<td>0.9273</td>
+<td>0.9141</td>
+<td>0.0448</td>
+<td>0.0599</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">window</th>
+<th>macro_f1</th>
+<td>0.9901</td>
+<td>0.9875</td>
+<td>0.0037</td>
+<td>0.0051</td>
+</tr>
+<tr>
+<th>micro_f1</th>
+<td>0.9961</td>
+<td>0.9941</td>
+<td>0.0015</td>
+<td>0.0023</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">packet_cnn</th>
+<th rowspan="2" valign="top">capture</th>
+<th>macro_f1</th>
+<td>NaN</td>
+<td>0.9264</td>
+<td>NaN</td>
+<td>0.0180</td>
+</tr>
+<tr>
+<th>micro_f1</th>
+<td>NaN</td>
+<td>0.9510</td>
+<td>NaN</td>
+<td>0.0160</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9d9b7513">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Traffic-that-changes-after-deployment">Traffic that changes after deployment<a class="anchor-link" href="#Traffic-that-changes-after-deployment">¶</a></h2><p>Now each model is trained once per split on clean traffic and the <em>same</em>
+test windows are scored clean, padded, and with three levels of timing
+jitter (each packet delayed by up to 1, 10 or 50 ms, order preserved).
+This is the situation a deployed classifier meets when a VPN turns padding
+on or traffic takes a noisier path. Capture protocol throughout; the clean
+condition reproduces each model's notebook 05 score.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9ecfab13">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">26 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">conditions</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">PERTURBATIONS</span><span class="p">]</span>
+<span class="n">feature_inputs</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">inputs</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="s2">"features"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">conditions</span><span class="p">}</span>
+<span class="n">sequence_inputs</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">inputs</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="s2">"sequences"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">conditions</span><span class="p">}</span>
+<span class="n">shift</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">run_shift</span><span class="p">(</span><span class="n">analysis</span><span class="p">,</span> <span class="n">Protocol</span><span class="o">.</span><span class="n">CAPTURE</span><span class="p">,</span> <span class="n">make_lgbm</span><span class="p">,</span> <span class="n">recomputed</span><span class="p">,</span> <span class="n">feature_inputs</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">"lightgbm"</span>
+        <span class="p">),</span>
+        <span class="n">run_shift</span><span class="p">(</span>
+            <span class="n">analysis</span><span class="p">,</span> <span class="n">Protocol</span><span class="o">.</span><span class="n">CAPTURE</span><span class="p">,</span> <span class="n">PrototypicalNetwork</span><span class="p">,</span> <span class="n">recomputed</span><span class="p">,</span> <span class="n">feature_inputs</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"prototypical"</span><span class="p">),</span>
+        <span class="n">run_shift</span><span class="p">(</span>
+            <span class="n">analysis</span><span class="p">,</span>
+            <span class="n">Protocol</span><span class="o">.</span><span class="n">CAPTURE</span><span class="p">,</span>
+            <span class="n">PacketSequenceCNN</span><span class="p">,</span>
+            <span class="n">sequence_inputs</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">],</span>
+            <span class="n">sequence_inputs</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"packet_cnn"</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">shift_models</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"prototypical"</span><span class="p">,</span> <span class="s2">"packet_cnn"</span><span class="p">]</span>
+<span class="n">shift_summary</span> <span class="o">=</span> <span class="n">shift</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span>
+    <span class="n">index</span><span class="o">=</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"macro_f1"</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">"mean"</span>
+<span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">shift_models</span><span class="p">,</span> <span class="n">conditions</span><span class="p">]</span>
+<span class="n">shift_summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th>condition</th>
+<th>clean</th>
+<th>padded_1500</th>
+<th>jitter_1ms</th>
+<th>jitter_10ms</th>
+<th>jitter_50ms</th>
+</tr>
+<tr>
+<th>model</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>lightgbm</th>
+<td>0.881</td>
+<td>0.680</td>
+<td>0.875</td>
+<td>0.854</td>
+<td>0.812</td>
+</tr>
+<tr>
+<th>prototypical</th>
+<td>0.910</td>
+<td>0.578</td>
+<td>0.910</td>
+<td>0.906</td>
+<td>0.876</td>
+</tr>
+<tr>
+<th>packet_cnn</th>
+<td>0.936</td>
+<td>0.718</td>
+<td>0.935</td>
+<td>0.930</td>
+<td>0.901</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=95c66965">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The drop from clean for each condition, paired by split (the same model and
+test windows in each pair), with the smallest and largest drop over the ten
+splits.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=010488f3">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">11 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">clean</span> <span class="o">=</span> <span class="n">shift</span><span class="p">[</span><span class="n">shift</span><span class="p">[</span><span class="s2">"condition"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"clean"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"trial"</span><span class="p">])[</span><span class="s2">"macro_f1"</span><span class="p">]</span>
+<span class="n">drops</span> <span class="o">=</span> <span class="n">shift</span><span class="p">[</span><span class="n">shift</span><span class="p">[</span><span class="s2">"condition"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"clean"</span><span class="p">]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">drop</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="p">(</span>
+        <span class="n">clean</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"trial"</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+        <span class="o">-</span> <span class="n">f</span><span class="p">[</span><span class="s2">"macro_f1"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">drop_summary</span> <span class="o">=</span> <span class="n">drops</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span>
+    <span class="n">index</span><span class="o">=</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"drop"</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">shift_models</span><span class="p">]</span>
+<span class="n">drop_summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+
+    .dataframe thead tr:last-of-type th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr>
+<th></th>
+<th colspan="4" halign="left">mean</th>
+<th colspan="4" halign="left">min</th>
+<th colspan="4" halign="left">max</th>
+</tr>
+<tr>
+<th>condition</th>
+<th>jitter_10ms</th>
+<th>jitter_1ms</th>
+<th>jitter_50ms</th>
+<th>padded_1500</th>
+<th>jitter_10ms</th>
+<th>jitter_1ms</th>
+<th>jitter_50ms</th>
+<th>padded_1500</th>
+<th>jitter_10ms</th>
+<th>jitter_1ms</th>
+<th>jitter_50ms</th>
+<th>padded_1500</th>
+</tr>
+<tr>
+<th>model</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>lightgbm</th>
+<td>0.027</td>
+<td>0.006</td>
+<td>0.068</td>
+<td>0.201</td>
+<td>-0.027</td>
+<td>-0.051</td>
+<td>0.011</td>
+<td>0.115</td>
+<td>0.153</td>
+<td>0.086</td>
+<td>0.181</td>
+<td>0.271</td>
+</tr>
+<tr>
+<th>prototypical</th>
+<td>0.004</td>
+<td>0.000</td>
+<td>0.034</td>
+<td>0.332</td>
+<td>-0.007</td>
+<td>-0.004</td>
+<td>-0.004</td>
+<td>0.155</td>
+<td>0.015</td>
+<td>0.003</td>
+<td>0.057</td>
+<td>0.547</td>
+</tr>
+<tr>
+<th>packet_cnn</th>
+<td>0.006</td>
+<td>0.000</td>
+<td>0.035</td>
+<td>0.218</td>
+<td>-0.005</td>
+<td>-0.003</td>
+<td>0.008</td>
+<td>-0.005</td>
+<td>0.029</td>
+<td>0.005</td>
+<td>0.123</td>
+<td>0.579</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=40af5546">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Per class, where does padding hurt the models trained without it? Recall
+under the capture protocol, mean over splits.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2d3cf29c">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">8 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">recall_cols</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"recall_</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">CLASSES</span><span class="p">]</span>
+<span class="n">shift_recall</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">shift</span><span class="p">[</span><span class="n">shift</span><span class="p">[</span><span class="s2">"condition"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"clean"</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">])]</span>
+    <span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">])[</span><span class="n">recall_cols</span><span class="p">]</span>
+    <span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"recall_"</span><span class="p">))</span>
+<span class="p">)</span>
+<span class="n">shift_recall</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th></th>
+<th>C2</th>
+<th>CHAT</th>
+<th>FILE_TRANSFER</th>
+<th>STREAMING</th>
+<th>VOIP</th>
+</tr>
+<tr>
+<th>model</th>
+<th>condition</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th rowspan="2" valign="top">lightgbm</th>
+<th>clean</th>
+<td>0.765</td>
+<td>0.999</td>
+<td>0.927</td>
+<td>0.903</td>
+<td>0.926</td>
+</tr>
+<tr>
+<th>padded_1500</th>
+<td>0.228</td>
+<td>0.992</td>
+<td>0.926</td>
+<td>0.689</td>
+<td>0.925</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">packet_cnn</th>
+<th>clean</th>
+<td>0.931</td>
+<td>0.998</td>
+<td>0.908</td>
+<td>0.903</td>
+<td>0.971</td>
+</tr>
+<tr>
+<th>padded_1500</th>
+<td>0.533</td>
+<td>0.999</td>
+<td>0.795</td>
+<td>0.614</td>
+<td>0.604</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">prototypical</th>
+<th>clean</th>
+<td>0.879</td>
+<td>0.998</td>
+<td>0.924</td>
+<td>0.856</td>
+<td>0.971</td>
+</tr>
+<tr>
+<th>padded_1500</th>
+<td>0.308</td>
+<td>0.790</td>
+<td>0.637</td>
+<td>0.526</td>
+<td>0.803</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b795a9a9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="The-chart">The chart<a class="anchor-link" href="#The-chart">¶</a></h2>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=56305be4">
+<details class="code-fold">
+<summary><span class="fold-kind">Chart code</span><span class="fold-n">72 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">11.5</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">),</span> <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"width_ratios"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]})</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">macro</span> <span class="o">=</span> <span class="n">padding</span><span class="p">[</span><span class="n">padding</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"macro_f1"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"protocol"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">])[</span>
+    <span class="s2">"mean"</span>
+<span class="p">]</span>
+<span class="n">cnn_clean</span> <span class="o">=</span> <span class="n">shift</span><span class="p">[(</span><span class="n">shift</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"packet_cnn"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">shift</span><span class="p">[</span><span class="s2">"condition"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"clean"</span><span class="p">)][</span>
+    <span class="s2">"macro_f1"</span>
+<span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">retrained_bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"clean"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="n">macro</span><span class="p">[(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"window"</span><span class="p">,</span> <span class="s2">"clean"</span><span class="p">)],</span>
+            <span class="n">macro</span><span class="p">[(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"capture"</span><span class="p">,</span> <span class="s2">"clean"</span><span class="p">)],</span>
+            <span class="n">cnn_clean</span><span class="p">,</span>
+        <span class="p">],</span>
+        <span class="s2">"padded_1500"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="n">macro</span><span class="p">[(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"window"</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">)],</span>
+            <span class="n">macro</span><span class="p">[(</span><span class="s2">"lightgbm"</span><span class="p">,</span> <span class="s2">"capture"</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">)],</span>
+            <span class="n">macro</span><span class="p">[(</span><span class="s2">"packet_cnn"</span><span class="p">,</span> <span class="s2">"capture"</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">)],</span>
+        <span class="p">],</span>
+    <span class="p">},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"LightGBM,</span><span class="se">\n</span><span class="s2">random windows"</span><span class="p">,</span> <span class="s2">"LightGBM,</span><span class="se">\n</span><span class="s2">unseen recordings"</span><span class="p">,</span> <span class="s2">"CNN,</span><span class="se">\n</span><span class="s2">unseen recordings"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">retrained_bars</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="p">(</span><span class="n">cond</span><span class="p">,</span> <span class="n">tone</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(((</span><span class="s2">"clean"</span><span class="p">,</span> <span class="s2">"#9CA3AF"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"padded_1500"</span><span class="p">,</span> <span class="s2">"#111827"</span><span class="p">))):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span>
+        <span class="n">x</span> <span class="o">+</span> <span class="p">(</span><span class="n">j</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.38</span><span class="p">,</span>
+        <span class="n">retrained_bars</span><span class="p">[</span><span class="n">cond</span><span class="p">],</span>
+        <span class="n">width</span><span class="o">=</span><span class="mf">0.38</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">tone</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="s2">"trained and tested "</span> <span class="o">+</span> <span class="n">cond</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">),</span>
+    <span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">retrained_bars</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.08</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"macro-F1"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Retrained on padded traffic (the paper's test)"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">line_conditions</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"clean"</span><span class="p">,</span> <span class="s2">"jitter_1ms"</span><span class="p">,</span> <span class="s2">"jitter_10ms"</span><span class="p">,</span> <span class="s2">"jitter_50ms"</span><span class="p">]</span>
+<span class="n">xs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">line_conditions</span><span class="p">))</span>
+<span class="n">pad_x</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">line_conditions</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.6</span>
+<span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">shift_models</span><span class="p">:</span>
+    <span class="n">colour</span> <span class="o">=</span> <span class="n">MODEL_COLOURS</span><span class="p">[</span><span class="n">model</span><span class="p">]</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">xs</span><span class="p">,</span>
+        <span class="n">shift_summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="n">line_conditions</span><span class="p">],</span>
+        <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">colour</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="n">MODEL_LABELS</span><span class="p">[</span><span class="n">model</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">pad_x</span><span class="p">,</span> <span class="n">shift_summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="s2">"padded_1500"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">colour</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"s"</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span>
+    <span class="p">[</span><span class="o">*</span><span class="n">xs</span><span class="p">,</span> <span class="n">pad_x</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"clean"</span><span class="p">,</span> <span class="s2">"jitter</span><span class="se">\n</span><span class="s2">1 ms"</span><span class="p">,</span> <span class="s2">"jitter</span><span class="se">\n</span><span class="s2">10 ms"</span><span class="p">,</span> <span class="s2">"jitter</span><span class="se">\n</span><span class="s2">50 ms"</span><span class="p">,</span> <span class="s2">"padded</span><span class="se">\n</span><span class="s2">1500 B"</span><span class="p">],</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">((</span><span class="n">xs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">pad_x</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#D1D5DB"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"macro-F1 on unseen recordings"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Trained clean, tested on changed traffic"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">)</span>
+<span class="n">mean_drop</span> <span class="o">=</span> <span class="n">drops</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">])[</span><span class="s2">"drop"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">pad_drop</span> <span class="o">=</span> <span class="n">mean_drop</span><span class="o">.</span><span class="n">xs</span><span class="p">(</span><span class="s2">"padded_1500"</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"Padding costs little if the model is retrained on it; switched on after training, "</span>
+    <span class="sa">f</span><span class="s2">"it costs </span><span class="si">{</span><span class="n">pad_drop</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">pad_drop</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> macro-F1"</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
+    <span class="n">ha</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
+    <span class="n">fontweight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">PATHS</span><span class="o">.</span><span class="n">figures</span> <span class="o">/</span> <span class="s2">"robustness.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img alt="No description has been provided for this image" class="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABHcAAAG+CAYAAAAZcOjAAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvgI3uAAAAAAlwSFlzAAAPYQAAD2EBqD+naQAA0kZJREFUeJzs3Qd4U2UXB/ADpS2lZZQ9yt5Tpuy9RZClIENBQHAgCoKAoiIyVHChIgofKCCIC0WQKXuD7L3K3pu27HzP/5QbkjRJkzZtmvb/e7gPzc3N3bm5OTnveVOZTCaTEBERERERERGRT0rt7RUgIiIiIiIiIqK4Y3CHiIiIiIiIiMiHMbhDREREREREROTDGNwhIiIiIiIiIvJhDO4QEREREREREfkwBneIiIiIiIiIiHwYgztERERERERERD6MwR0iIiIiIiIiIh/G4A4RERERERERkQ9L487EK1eulAMHDliNy5gxoxQoUEAqVqwofn5+Hlmp9evXy65du/Tvrl27SmBgoFvTXr9+XWbPnq3jHn/8cSlXrpwkdz/99JNERkZK3rx5pWnTpvGen7196Gi/Olu2o+c8fYycze/06dOyceNGuXTpkphMJmnRooXkypXL7nwSa32TKnfee7Zc3UdJcV96+v2TlLY3Psc0IcTlOpIUJMR6J+a5kdTOA3c5uo5747xJytcLb19vktv7PqHWD+fwli1bZP/+/ZI2bVqpUaOGw/sSe65cuaLv6YsXL0qePHmkfPnykjlzZo8tJyGPiye2/b///pNTp07pdxB8/8B6xnW6lOj+/fsyZcoUh8+XLl1aqlevbnXMli9fLocPH9bHFSpUkEqVKiXKuhKRm0xueP755014CYannnrK9MILL5hKliypj4sVK2ZatmyZyRP69etnXs6FCxfcnvbgwYPmcaNHjzalBDly5NDtbdq0qUfmZ28fOtqvzpbt6DlPHyNH8/v5559N/v7+5nO2R48epn379jmcT2Ktb1LlznvPlqv7KCnuS0+/f5LS9sbnmCaEuFxHkoKEWO/EPDeS2nngDmfXcW+cN0n5euHt601ye98nxPqdPHnS9Pjjj5tSpUplatWqlalMmTImPz8/05AhQ2J9Ld67HTp0MBUpUsTUunVrU4MGDXT9QkJCTGPGjPHYchLquMRnnYzrGL53tGvXzlSvXj3zOdWlSxfT3bt33Z4upYqKijLvk6xZs+o11XKYMWOGedr//e9/er6VL1/e/Jq3337bq+tPRI65lblj6Z133pHKlSvLrVu3pGTJkprR07p1awkPD5dMmTKJNyFC36NHD/37scce8+q6JCdJeb86WrcJEybI3bt3pUiRIjJnzhwvriH5wnmUEFLa9ibX/eGr650cpKTreHzPs6R6nibV9UpsDx480HvlzZs3S69eveS7776TmzdvSv78+WX06NGSM2dOee211xy+/vbt29K5c2eZOXOmpEqVSscNHTpUXzt48GC9H2/VqlW8l5MQPLFONWvWlE8//VRSp46uKjFo0CD55JNPZPr06VK3bl3p2bOnW9OR6P6fNGmSw10RHBwsCxYs0Gswzi8iStriHNwxIKUSKZsTJ06Ua9euyYoVKzRdeurUqeZp0FwL6aIIBiF91NbBgwc13RppmZjGGVemRbp5tWrV9G9jebYpwUjNxAcMUrxxo2HvgnXo0CHZsGGDeVl79uxxK60dF0K8HgGvrFmz6odN+vTpraaJioqStWvXatpoUFCQpjriBtYS0iGRfnv8+HHd30i/xcUYkJKLm13MB06ePGm+SCPVtVSpUk5f7w7b/eps2dife/fudbheAQEBDpeDgOG6dev0NVmyZJGyZcvGmkpru264YZg1a5Y5hRQ3RMbyu3XrJmnSWJ/6se1H2/VFum9s509ctgPvoV9++cV8nuJmB8cO86pdu7aei1hXNJG8d++ephnbni+unlfuvvfisj2uvj8hLuep7fu6TJky8u+//2oTjueeey7W9Y7tuIeFhTmcf6dOnVy6znnqeuTq/nfnmNoT27kTl3WP63XEuIb9888/uj44L7p06eJ0/rGdR7///rtcvnzZqrnBqlWrtIlAwYIFpWHDhjpu6dKlcvToUQkJCZGOHTvGab1d/RxIiOtKUj8PcP2K7f3j7Dr+5JNPyt9//x3r/o9tf7lyDTH4wvUiqdz/2Irr+ye53VstWrRI9z20bNlS/8c1BgGHP/74Qz766CN59dVXzUEJW9h3tvfReC8gOAJ4TyC4E9fluHpcXL3H8OS2w9NPP231uFGjRhq0AVzD3Z3O0/dgrlzXXD2XXbk2xeU4uOuZZ57R//ft2+fR+RJRAjHFsVnWpk2bzONfffVV83ikT9+6dcsqva9t27aaMoo0zIEDB1rN84MPPjClTp3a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RJSSCyr36dNHfvnlF/3F0dFARERE9j399NMyduxY7h4iIiIi8l7mzrPPPivHjh1zOs0PP/wgadOmjesiiIiIkqVbt27J1q1bZe3atTJlyhTNdE2VKpX5+aCgIJk7d65X15GIiIiIUkBwBzeew4cPdzqNZZeqREREFC116tRSu3ZtHewJDAzkriIiIiKihA/uHDhwQIoWLWr1SyMRERHFLiAgQMaMGcNdRURERETerblTsWJFq96y2rRpo2nmRERE5B50iU5ERERElOjBHVuLFy+We/fueWp2REREyVpkZKT07dtXMmXKJGFhYebxnTt3lvDwcK+uGxERERGl0OAOERERuW7w4MGyadMmmTp1qtX4Jk2ayMiRI7kriYiIiCjha+4QERFR3M2cOVO2bNkiWbJksRqPIstvv/02dy0RERERJU5wp2vXruLn56d/o96O5WPD9OnT2R06ERGRhbt372qdHTTHsq1XZzKZ5M6dO9xfRERERJTwzbKaN2+uN6e4KcXQrFkzq8fGQERERNb8/f0lf/78smbNmhi9Tk6ZMkXKly/PXUZERERECZ+588svv8T1pURERCnee++9J+3bt5d+/frJ/fv3Nagzb948mTNnjixZsiTF7x8iIiIi8mJB5QULFuhNKhERETmGpsxfffWV/Pbbb5r52qtXLzlx4oTMnz9f6tWrx11HRERERN4rqIxfIc+ePSshISGenjUREVGy8vTTT+uAOjtg20SLiIiIiMgV7AqdiIjIy65du8bADhERERHFGYM7REREXhAZGSl9+/aVTJkyaa9Zhs6dO0t4eDiPCRERERF5L7jz9ddfs+tzIiKiWAwePFg2bdokU6dOtRrfpEkTGTlyJPcfEREREXmv5s7zzz/v6VkSERElOzNnzpQtW7ZIlixZrMbXrl1b3n77ba+tFxERERGl4ODO+vXrZdeuXdpTVokSJaROnTpu1w+4d++e/Pvvv3L69GkpWbKkVK1aNdbXXL9+XVauXCmXLl3StPa6detKmjQej1kRERF5DHrHunr1qn5u3bp1y+o5FFe+c+cO9zYRERERuSzeURAEVdDTx7JlyyRz5szi5+cnFy5ckMqVK2v3rvny5XNpPrjJbdSokVy5ckUqVaokb775pjRv3lx+/PFHh0Gi5cuXS+vWraV06dJStGhRWbdunQaXsC558+aN76YREREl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zNoQERGlEGfOnJFhw4bJ+vXr5erVq1bPocfJ/fv3e23diIiIiCiFBXcaNmwoCxculOeee84za0RERJQCdOnSRYM6vXr1kowZM1o95+/v77X1IiIiIqIUGNz59NNPpUqVKrJo0SIpVqyYpE6d2ur5t956izepREREFu7fvy+rVq2S06dPS9asWblviIiIiMi7wR3U2zl58qRs3LhRDh06FOP5AQMGMLhDRERkwc/PTzshCAkJ4X4hIiIiIu8HdyZPniw//fSTPPvss/FfGyIiohTi6aeflrFjx8o777zj7VUhIiIiIifOnz4mt6MiHD4fGBQs2XPnF58O7qRJk0YaNGjgmbUhIiJKAW7duiVbt26VtWvXypQpU6RAgQKSKlUq8/NBQUEyd+5cr64jEREREYkGdj54+YlYd8W738z3aoAn3sGd6tWry19//aUFIYmIiCh2qE9Xu3ZtHewJDAzkbiQiIiJKAm47ydiJy3RJNriTOXNmeemll2TBggVSvHjxGAWV3333XQkICIjvYoiIiJINfC6OGTPG26tBRERERMlEvIM7hw8fllq1asmlS5c0vdxejyBERERERERERJREgzv//POPZ9aEiIgohfn1119l3Lhxsm/fPu1Bq0yZMjJ06FBp0qSJt1eNiIiIiHyIdRsqIiIiShSff/65dO3aVcqXL68BntGjR2th5SeffFJmzZrFo0BEREREiZe5Q0RERO776KOPZPbs2dKyZUvzOHROUKNGDX2uY8eO3K1ERERE5BJm7hARESWyO3fuyPnz56V58+YxnkPmzrFjx3hMiIiIiMhlDO4QERF5obesrFmzyrJly2I8t3jxYsmbNy+PCREREVESEBgU7NHpEgqbZREREXnBgAEDpF27dvLiiy9KpUqVtHdJ9Dr5v//9T7777jseEyIiIqIkIHvu/PLuN/PldlSE08AOpvMmBneIiIi8YNCgQZIrVy759NNP5ZtvvpHUqVNL6dKltQ5Pq1ateEyIiIiIkojsXg7cuILBHSIiIi9Bb1kYTCaTpEqViseBiIiIiOKENXeIiIi8jIEdIiIiIooPBneIiIiIiIiIiHwYm2URERElA9u3b5cLFy5I2bJlJUeOHE6n/fvvv+2OL1SokJQqVSrO8yUiIiIi72Bwh4iIyIddvXpVWrRoIQcPHtTgDIIxI0eOlP79+zt8zbfffmv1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t7/9Lem2bdu2+WNHweH73e9+5y666CI3ePDgYo4c3/nlL3/pzjnnHNevX79iFZHtv//974t89tprr/nvvP7667u8ZpHasUlW5hi/V1111S5v29dff+1eeeWVpNuWL1/urrnmmmKfs/9vf/tbLxAOHz7cLV26tMj1UKb8nXvuuf4a5s+fX2z76NGjixxzypQp/vOFCxeqqLPApk2b/LPdrFkzd8kll7hWrVq5rl27JsSZ3/zmN65t27besTKuvvpqN2vWrLS2CyFEHC+88IKbM2dOsdf0FU888URiv+h7kduMHz8+YSOEr3/961+7jz76KLFf9L3IbUJ73l7jW5xwwgmJz6PvhSh05s+fX8QOTndbSY+5O0jcyQOmTp3qHbKQSpUqpSXuxLF9+3Z/7JBx48a5k046yVWpUsWdfPLJrkaNGq5Pnz5u+vTpRa6HfTh/ixYtXLdu3bwgFG5//PHH3eLFixOf3XHHHe7dd9/1UTpRMjZv3uyefvrpYp/Xrl3b/eIXvyjVbf3f//7nZsyYUeSza6+91os69erV83WB+nLqqae6Tz75JHE9CIfnn3++F2vq1KnjO/evvvoqsf2ll17yBrrV3507d7rbbrvNR3jIHBGZ58orr/SRcgzv999/3/33v/91V1xxhfvyyy8T+7Ru3drdfPPNKY+xq+1ClBYCAT169HDHHHOMO/roo337E+WNN97w7Q/tE+IzmapmIPGd9u3b+/4JAcGYOXOmu+mmm9zdd9/tunTp4kVt2iqROeivOnToUOQ1wQcCFRi2ZAfg/IfvV6xYkQhs/fvf//bBAV4b2Bu0YWSEzJs3T8WZBQj2ETQIXy9btsyXCUFCypEsz/A9tgd89913PtsnDCABfdQ333zjVq1albA9RGbBfo++NnGOMrTnNXxvkL21YMGCIvYeduCbb76ZeG4JLgohyo4qZXgskUFoHP/617+67t27+/eIJjjRfN6rVy83atQo99BDDyX2x9idPHmyq1q1qrv++uvdfvvt551ssndwzGHs2LE+Y4csG4xigzkO1q9fX+T8OPn777+/f/3kk0/687dp0yax/dJLL/XpZXQENN4YbkceeWS535eKCIYSzsvPf/5z/56O9E9/+pPba6+93JlnnumeeeYZd+eddyb2J9OKukMdoC7sueeevi7QwVIXGjZs6Hr27Onuv/9+b0w1bdq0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"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=10abe089">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_audit" data-mime-type="text/markdown">
+<h2 id="Leakage-audit">Leakage audit<a class="anchor-link" href="#Leakage-audit">¶</a></h2><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Splits</td>
+<td>Every run uses <code>trial_test_mask</code>, the same capture or window splits as notebooks 04 and 05, with group disjointness asserted</td>
+<td>Clean</td>
+</tr>
+<tr>
+<td>Perturbations</td>
+<td>Applied per window, independently of labels and splits; jitter draws are seeded</td>
+<td>Clean</td>
+</tr>
+<tr>
+<td>Reimplemented features</td>
+<td>Checked against the released values above; nothing is fitted in computing them</td>
+<td>Clean</td>
+</tr>
+<tr>
+<td>Shift evaluation</td>
+<td>Models see only clean training windows; perturbed inputs are used for test windows only</td>
+<td>Clean</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=270f77e2">
+<details class="code-fold">
+<summary><span class="fold-kind">Code</span><span class="fold-n">18 lines</span></summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">write_results</span><span class="p">(</span>
+    <span class="s2">"07"</span><span class="p">,</span>
+    <span class="p">{</span>
+        <span class="s2">"reimplementation"</span><span class="p">:</span> <span class="n">reimplementation</span><span class="p">,</span>
+        <span class="s2">"agreement_by_family"</span><span class="p">:</span> <span class="n">by_family</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"index"</span><span class="p">),</span>
+        <span class="s2">"sanity_capture"</span><span class="p">:</span> <span class="n">sanity</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span>
+        <span class="s2">"padding_retrained"</span><span class="p">:</span> <span class="n">padding</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"records"</span><span class="p">),</span>
+        <span class="s2">"shift_macro_f1"</span><span class="p">:</span> <span class="n">shift_summary</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"index"</span><span class="p">),</span>
+        <span class="s2">"shift_drop"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">|</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">|</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">drop_summary</span><span class="o">.</span><span class="n">iterrows</span><span class="p">()</span>
+            <span class="k">for</span> <span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+        <span class="s2">"shift_recall"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">|</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">row</span> <span class="k">for</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">shift_recall</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1f2d4b7e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_closing" data-mime-type="text/markdown">
+<h2 id="Finding">Finding<a class="anchor-link" href="#Finding">¶</a></h2><p>The paper's padding claim survives the honest split, but only for a model
+retrained on padded traffic; a deployed model meeting padding it was not
+trained on loses a quarter to a third of its macro-F1. These numbers are
+copied from the cells above (<code>reimplementation</code>, <code>sanity</code>, <code>padding</code>,
+<code>shift_summary</code>, <code>drop_summary</code>, <code>shift_recall</code>).</p>
+<ul>
+<li><strong>The reimplementation holds.</strong> 100 of the 125 features match the released
+values on at least 99% of windows and every feature on at least 98%; 94% of
+windows match on all 125 at once. LightGBM scores 0.881 macro-F1 on the
+recomputed features against 0.876 on the released ones, same splits.</li>
+<li><strong>Retrained, padding costs little on either protocol.</strong> Under the paper's
+random window split, padding every packet to 1500 bytes moves LightGBM
+from 0.996 to 0.994 micro-F1 (the paper reports 0.982 to 0.971 for its own
+model). On unseen recordings it moves macro-F1 from 0.881 to 0.862, well
+inside the split-to-split spread (standard deviation 0.06 to 0.07), and the
+CNN from 0.936 to 0.926. Timing carries most of what these models use, and
+the paper's conclusion that padding alone offers little protection holds
+against an observer who retrains.</li>
+<li><strong>Switched on after training, padding is the largest shock tested.</strong>
+Trained on clean traffic and tested on the same windows padded, macro-F1
+falls by 0.20 for LightGBM (to 0.680), 0.22 for the CNN (to 0.718) and
+0.33 for the paper's prototypical network (to 0.578). C2 collapses for the
+feature models (LightGBM recall 0.765 to 0.228); the CNN loses most on C2
+(0.931 to 0.533) and VoIP (0.971 to 0.604).</li>
+<li><strong>Timing jitter costs much less.</strong> Up to 10 ms of per-packet delay costs at
+most 0.027 macro-F1 on average; up to 50 ms costs 0.034 for the
+prototypical network, 0.035 for the CNN and 0.068 for LightGBM. LightGBM is
+also the least stable: with 1 ms of jitter its drop ranges from -0.051 to
+0.086 across splits.</li>
+<li><strong>The CNN stays ahead.</strong> It has the best score clean, under every jitter
+level and under shifted padding, though by only 0.038 over LightGBM there.</li>
+</ul>
+<p>Caveats: drops are means over ten splits with wide per-split ranges
+(<code>drop_summary</code>); padding to a constant 1500 bytes is the extreme case, and
+real padding schemes (block padding, random padding) leave some size
+information. The reimplemented features differ slightly from the released
+ones (ADR-0014), so clean scores here differ slightly from notebooks 04 and
+05.</p>
+<p><strong>Next:</strong> <code>08_generalisation</code> takes the protocol comparison to CESNET's real
+ISP traffic and a temporal split.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<div id="pager"><a href="06_knowing_when_it_does_not_know.html"><span class="lbl">Previous</span>Knowing when it does not know</a><a href="08_generalisation.html" style="text-align:right"><span class="lbl">Next</span>Generalisation: real ISP traffic and time</a></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('code-toggle');
+  if (!btn) return;
+  var folds = document.querySelectorAll('details.code-fold');
+  if (!folds.length) { btn.style.display = 'none'; return; }
+  function set(open) {
+    folds.forEach(function (d) { d.open = open; });
+    btn.textContent = open ? 'Hide all code' : 'Show all code';
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    try { localStorage.setItem('showCode', open ? '1' : '0'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('showCode'); } catch (e) {}
+  if (saved === '1') set(true);
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-pressed') !== 'true');
+  });
+})();
+</script>
+</body>
+</html>

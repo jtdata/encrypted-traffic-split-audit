@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it means in practice | Why random splits lie about encrypted traffic</title>
+<meta name="description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta name="author" content="JT Moeller">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What it means in practice | Why random splits lie about encrypted traffic">
+<meta property="og:description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta property="og:url" content="https://jtdata.github.io/encrypted-traffic-split-audit/practice.html">
+<meta property="og:image" content="https://jtdata.github.io/encrypted-traffic-split-audit/assets/the_gap.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141D26'/%3E%3Crect x='6' y='8' width='8' height='18' fill='%23D6349C'/%3E%3Crect x='18' y='14' width='8' height='12' fill='%23D98E04'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="site-nav" aria-label="Site">
+  <input type="checkbox" id="nav-toggle" class="vh">
+  <div class="navhead">
+    <a class="brand" href="index.html">Why random splits lie about encrypted traffic</a>
+    <label for="nav-toggle" class="btn menu-btn">Menu</label>
+  </div>
+  <div class="navbody">
+    <div class="sub">A split-protocol audit of encrypted-traffic classification. Every
+    number is computed by the notebook it appears in.</div>
+    <ol><li><a class="item" href="index.html">Summary and headline results</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The illusion</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a class="item" href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">The mechanism and the gap</span></div><ol><li><a class="item" href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a class="item" href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">Beyond accuracy</span></div><ol><li><a class="item" href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a class="item" href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a class="item" href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">Generalisation</span></div><ol><li><a class="item" href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol>
+    <div class="grouplabel">Reusable artifacts</div>
+    <ol><li><a class="item" href="checklist.html">The validation checklist</a></li><li><a class="item active" href="practice.html">What it means in practice</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
+      <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
+      <li><a class="item" href="https://github.com/jtdata/encrypted-traffic-split-audit">Source on GitHub</a></li>
+    </ol>
+    <div class="author-card">
+      <span class="name">JT Moeller</span>
+      <span class="role">Data scientist</span>
+      <p>Model validation and leakage auditing for security data. Built to be reproduced, not skimmed.</p>
+      <div class="links"><a href="https://github.com/jtdata">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+<div id="site-main">
+<div class="md-page"><h1>What it means in practice</h1>
+<p>For people who would build, buy or run a classifier for encrypted traffic.
+The numbers behind each point are in the notebook named next to it; this page
+carries none, so it cannot drift from them.</p>
+<h2 id="ask-how-the-vendor-or-paper-split-the-data">Ask how the vendor or paper split the data</h2>
+<p>A score from a random split over windows or flows is a score on traffic the
+model has partly seen. Ask for the score on held-out recordings, users or
+servers, and for the gap between the two. If only the random-split number
+exists, treat it as an upper bound. <em>Notebooks 02 to 04.</em></p>
+<h2 id="look-past-accuracy-to-the-classes-you-care-about">Look past accuracy to the classes you care about</h2>
+<p>When one traffic type dominates, overall accuracy mostly measures that type.
+The remote-access class (SSH and RDP) carries most of the damage here, and
+unseen SSH sessions are mistaken for streaming while unseen RDP sessions are
+mistaken for voice calls. Ask for recall on the classes that matter to you.
+<em>Notebook 04.</em></p>
+<h2 id="choose-models-on-unseen-recordings">Choose models on unseen recordings</h2>
+<p>The model that looks best on a random split can be the worst on new
+recordings. Here, a CNN reading the first packets of each window generalised
+best, and the paper's own model sat in the middle. Averaging the two strongest
+views did not help. <em>Notebook 05.</em></p>
+<h2 id="treat-unknown-traffic-alerts-with-care">Treat &quot;unknown traffic&quot; alerts with care</h2>
+<p>Traffic from an application the model never saw is often absorbed into a known
+class with high confidence rather than flagged. Thresholds calibrated on
+random windows raise several times the promised false-alarm rate on new
+recordings; calibrating on held-out recordings brings it close to what was
+promised. Plain Mahalanobis distance did better here than the paper's relative
+version. <em>Notebook 06.</em></p>
+<h2 id="expect-padding-and-drift-and-retrain-for-them">Expect padding and drift, and retrain for them</h2>
+<p>Padding every packet to the same size costs little if the model is retrained
+on padded traffic, as the paper reported, but a model trained before padding
+was switched on loses a large share of its accuracy. Timing jitter matters
+far less. On real ISP traffic the random-split score held for about a month,
+and a change in how flows were exported broke an older model completely.
+Monitor the input pipeline, not only the predictions. <em>Notebooks 07 and 08.</em></p>
+<h2 id="what-this-project-does-not-show">What this project does not show</h2>
+<ul>
+<li>It audits evaluation protocols; it does not ship a production detector.</li>
+<li>The VNAT recordings are lab sessions from a small number of people, and the
+CESNET results come from monthly samples with one model family.</li>
+<li>No model was tuned, so absolute scores are not the best achievable; the
+comparisons hold the tuning budget equal at zero.</li>
+</ul>
+</div>
+<div id="pager"><a href="checklist.html"><span class="lbl">Previous</span>The validation checklist</a><a href="decisions.html" style="text-align:right"><span class="lbl">Next</span>Decision records (ADRs)</a></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('code-toggle');
+  if (!btn) return;
+  var folds = document.querySelectorAll('details.code-fold');
+  if (!folds.length) { btn.style.display = 'none'; return; }
+  function set(open) {
+    folds.forEach(function (d) { d.open = open; });
+    btn.textContent = open ? 'Hide all code' : 'Show all code';
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    try { localStorage.setItem('showCode', open ? '1' : '0'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('showCode'); } catch (e) {}
+  if (saved === '1') set(true);
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-pressed') !== 'true');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why random splits lie about encrypted traffic</title>
+<meta name="description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta name="author" content="JT Moeller">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why random splits lie about encrypted traffic">
+<meta property="og:description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
+<meta property="og:url" content="https://jtdata.github.io/encrypted-traffic-split-audit/">
+<meta property="og:image" content="https://jtdata.github.io/encrypted-traffic-split-audit/assets/the_gap.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141D26'/%3E%3Crect x='6' y='8' width='8' height='18' fill='%23D6349C'/%3E%3Crect x='18' y='14' width='8' height='12' fill='%23D98E04'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="site-nav" aria-label="Site">
+  <input type="checkbox" id="nav-toggle" class="vh">
+  <div class="navhead">
+    <a class="brand" href="index.html">Why random splits lie about encrypted traffic</a>
+    <label for="nav-toggle" class="btn menu-btn">Menu</label>
+  </div>
+  <div class="navbody">
+    <div class="sub">A split-protocol audit of encrypted-traffic classification. Every
+    number is computed by the notebook it appears in.</div>
+    <ol><li><a class="item active" href="index.html">Summary and headline results</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The illusion</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a class="item" href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">The mechanism and the gap</span></div><ol><li><a class="item" href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a class="item" href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">Beyond accuracy</span></div><ol><li><a class="item" href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a class="item" href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a class="item" href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">Generalisation</span></div><ol><li><a class="item" href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol>
+    <div class="grouplabel">Reusable artifacts</div>
+    <ol><li><a class="item" href="checklist.html">The validation checklist</a></li><li><a class="item" href="practice.html">What it means in practice</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
+      <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
+      <li><a class="item" href="https://github.com/jtdata/encrypted-traffic-split-audit">Source on GitHub</a></li>
+    </ol>
+    <div class="author-card">
+      <span class="name">JT Moeller</span>
+      <span class="role">Data scientist</span>
+      <p>Model validation and leakage auditing for security data. Built to be reproduced, not skimmed.</p>
+      <div class="links"><a href="https://github.com/jtdata">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+<div id="site-main">
+<div class="landing">
+<header class="hero">
+  <span class="badge">Model validation case study</span>
+  <h1>Why random splits lie about encrypted traffic</h1>
+  <p class="lead">A published encrypted-traffic classifier scores 98% by testing on
+  pieces of the same recordings it trained on. Holding out whole recordings costs
+  <strong>0.114</strong> macro-F1, reverses the ranking of model families
+  (LightGBM goes from first to last; a packet-sequence CNN comes
+  first), and breaks the uncertainty guarantees. A replication on a year of ISP traffic
+  shows the same pattern.</p>
+  <div class="cta">
+    <a class="btn primary" href="00_problem_definition.html">Read the case study</a>
+    <a class="btn" href="checklist.html">The 8-point checklist</a>
+    <a class="btn" href="https://github.com/jtdata/encrypted-traffic-split-audit">Source on GitHub</a>
+  </div>
+</header>
+<div class="stat-grid"><div class="stat-card"><span class="stat-num"><span class="naive">0.996</span><span class="arrow">&rarr;</span><span class="honest">0.925</span></span><span class="stat-label">Micro-F1 (accuracy), the paper's random window split vs. whole capture files held out. Same data, same model.</span></div><div class="stat-card"><span class="stat-num"><span class="naive">0.990</span><span class="arrow">&rarr;</span><span class="honest">0.876</span></span><span class="stat-label">Macro-F1, the same comparison. Every class counts equally, so the rarer classes show the 0.114 the accuracy hides.</span></div><div class="stat-card"><span class="stat-num">11%&ndash;20%</span><span class="stat-label">False alarms on new recordings of known traffic at a threshold that promises 5%, when calibrated on random windows (at most 7% on unseen recordings).</span></div><div class="stat-card"><span class="stat-num"><span class="naive">0.749</span><span class="arrow">&rarr;</span><span class="honest">0.504</span></span><span class="stat-label">Macro-F1 on real ISP traffic: a random split of April vs. December. Held-out servers score 0.543.</span></div></div>
+<p class="stat-src">Every figure above is read at build time from a
+<code>reports/results_*.json</code> file that a notebook wrote. None is typed in.</p>
+<figure>
+  <img src="assets/the_gap.png" alt="Micro- and macro-F1 under four evaluation protocols:
+  random windows, held-out connections, held-out capture files and the latest capture files,
+  with 95% intervals.">
+  <figcaption>The headline comparison, from
+  <a href="04_the_gap.html">notebook 04</a>. Same dataset, same model. Only the evaluation
+  design changes.</figcaption>
+</figure>
+<figure>
+  <img src="assets/split_protocols.png" alt="Diagram of three ways to split the same traffic:
+  random windows, whole connections and whole capture files.">
+  <figcaption>The three protocols in one picture: windows of one connection, and connections
+  of one capture file, stay together on one side of the split. From
+  <a href="00_problem_definition.html">notebook 00</a>.</figcaption>
+</figure>
+
+<h2>The case study, in four chapters</h2>
+<p class="h2sub">Nine notebooks, grouped by the question they answer. Code is folded by
+default on every page, so the argument and the charts lead.</p>
+<div class="chapter-grid"><div class="chapter-card"><a class="thumb" href="00_problem_definition.html" tabindex="-1" aria-hidden="true"><img src="assets/sessions_behind_windows.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 1</span><h3>The illusion</h3><p class="s">The benchmark and what is behind it</p><p>State the paper's claim and what a deployed classifier would face. Recover the connections and capture files the released windows came from, then reproduce the paper's number under its own protocol.</p><ol><li><a href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="03_recording_fingerprints.html" tabindex="-1" aria-hidden="true"><img src="assets/the_gap.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 2</span><h3>The mechanism and the gap</h3><p class="s">Recording fingerprints and the honest score</p><p>Show why a random window split flatters the model: windows of one recording are near-duplicates and recordings can be identified. Then hold out connections and whole recordings and measure the gap, with intervals that resample recordings.</p><ol><li><a href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="05_models_under_honest_splits.html" tabindex="-1" aria-hidden="true"><img src="assets/models_gap.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 3</span><h3>Beyond accuracy</h3><p class="s">Models, uncertainty and robustness</p><p>Ask which model families hold up on unseen recordings, whether the paper's uncertainty scores flag traffic the model has never seen, and what padding and timing jitter do before and after deployment.</p><ol><li><a href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="08_generalisation.html" tabindex="-1" aria-hidden="true"><img src="assets/cesnet_drift.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 4</span><h3>Generalisation</h3><p class="s">Real ISP traffic over a year</p><p>Repeat the comparison on CESNET backbone traffic with 180 services: a random split against held-out servers and against later months, including what a change in the data pipeline does.</p><ol><li><a href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol></div></div></div>
+
+<h2>What this project demonstrates</h2>
+<p class="h2sub">The skills the work exercises, each linked to where it is done.</p>
+<ul class="cap-grid">
+<li><b>Data forensics</b>The released windows carry no connection or recording IDs; they
+are recovered from the raw packets and linked back to the features, with an independent
+check on the match. <a href="01_sessions_behind_the_windows.html">Sessions behind the windows &rarr;</a></li>
+<li><b>Leakage auditing</b>Nearest-neighbour distances, recording identification and
+adversarial validation show why a random split rewards memory, and every modelling notebook
+carries a written leakage audit. <a href="03_recording_fingerprints.html">Recording fingerprints &rarr;</a></li>
+<li><b>Evaluation design and uncertainty</b>Grouped splits by connection and recording, a
+forward split, and intervals that resample recordings rather than rows.
+<a href="04_the_gap.html">The gap &rarr;</a></li>
+<li><b>Fair model comparison</b>Gradient boosting, the paper's prototypical network, a
+softmax control and a packet-sequence CNN on identical splits, none tuned, with paired
+intervals. <a href="05_models_under_honest_splits.html">Models under honest splits &rarr;</a></li>
+<li><b>Uncertainty that holds up</b>Out-of-distribution detection and conformal prediction
+tested per held-out application, with calibration drawn two ways to show what the guarantee
+depends on. <a href="06_knowing_when_it_does_not_know.html">Knowing when it does not know &rarr;</a></li>
+<li><b>Robustness and replication</b>A reimplementation of the dataset's feature pipeline to
+test padding and jitter, and a replication on a year of ISP traffic with a split by server
+and by month. <a href="08_generalisation.html">Generalisation &rarr;</a></li>
+<li><b>Scientific honesty</b>The paper's padding claim is reproduced and holds; results that
+changed when a case was added are reported as changed.
+<a href="07_robustness.html">Robustness &rarr;</a></li>
+<li><b>Engineering rigour</b>A tested <code>src</code> package (15 test
+modules), a locked <code>uv</code> environment, 17 decision records, cached
+long runs keyed on code and settings, MLflow tracking and DuckDB for the larger dataset.
+<a href="decisions.html">Decision records &rarr;</a></li>
+</ul>
+
+<h2>Reusable artifacts</h2>
+<p class="h2sub">The parts worth taking away even if you never run the code.</p>
+<div class="artifact-grid">
+<a class="artifact" href="checklist.html"><b>The 8-point checklist</b>
+<span>Validating an encrypted-traffic classifier. Each check names the failure it catches.</span></a>
+<a class="artifact" href="decisions.html"><b>Decision records</b>
+<span>17 ADRs: what was chosen, what it closed off, and why.</span></a>
+<a class="artifact" href="https://github.com/jtdata/encrypted-traffic-split-audit"><b>Source and reproduction</b>
+<span>A tested package and nine notebooks that rebuild every number from a clean clone.</span></a>
+</div>
+
+<h2 id="summary">The argument in full</h2>
+<div class="md-page"><h2 id="the-claim-and-the-result">The claim, and the result</h2>
+<p>Jorgensen et al. (2024) report a micro-F1 of 0.982 for classifying
+VPN-encrypted traffic into five application categories on the MIT Lincoln
+Laboratory VNAT dataset, using a random 80/20 split over 40.96-second windows.
+One connection produces up to hundreds of near-identical windows, so a random
+window split tests the model on sessions it trained on. This repo measures the
+same models when whole connections, and whole capture files, are held out.</p>
+<table>
+<thead>
+<tr>
+  <th>Evaluation</th>
+  <th>Micro-F1 (95% interval)</th>
+  <th>Macro-F1 (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Random window split (the paper's protocol; paper reports 0.982)</td>
+  <td>0.996 (0.995 to 0.997)</td>
+  <td>0.990 (0.988 to 0.992)</td>
+</tr>
+<tr>
+  <td>Held-out connections</td>
+  <td>0.983 (0.974 to 0.990)</td>
+  <td>0.952 (0.931 to 0.970)</td>
+</tr>
+<tr>
+  <td><strong>Held-out capture files (the result)</strong></td>
+  <td><strong>0.925 (0.888 to 0.955)</strong></td>
+  <td><strong>0.876 (0.825 to 0.919)</strong></td>
+</tr>
+<tr>
+  <td>Latest capture files per class (one split)</td>
+  <td>0.954 (0.918 to 0.986)</td>
+  <td>0.833 (0.568 to 0.938)</td>
+</tr>
+</tbody>
+</table>
+<p>Untuned LightGBM on the 125 non-constant released features, ten stratified
+splits per protocol, intervals from 1,000 resamples of capture files. Copied
+from <code>reports/results_04.json</code>, written by <code>notebooks/04_the_gap</code>.</p>
+<h3 id="which-models-hold-up">Which models hold up</h3>
+<table>
+<thead>
+<tr>
+  <th>Model</th>
+  <th>Macro-F1, random windows</th>
+  <th>Macro-F1, held-out capture files (95% interval)</th>
+  <th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>LightGBM on the released features</td>
+  <td>0.990</td>
+  <td>0.876 (0.823 to 0.921)</td>
+  <td>0.114</td>
+</tr>
+<tr>
+  <td>Prototypical network (the paper's model)</td>
+  <td>0.988</td>
+  <td>0.900 (0.871 to 0.928)</td>
+  <td>0.088</td>
+</tr>
+<tr>
+  <td>Same network, ordinary softmax training</td>
+  <td>0.980</td>
+  <td>0.895 (0.862 to 0.920)</td>
+  <td>0.085</td>
+</tr>
+<tr>
+  <td>1-D CNN on each window's first 128 packets</td>
+  <td>0.981</td>
+  <td>0.936 (0.925 to 0.952)</td>
+  <td>0.045</td>
+</tr>
+<tr>
+  <td>Average of LightGBM and the CNN</td>
+  <td>0.992</td>
+  <td>0.928 (0.899 to 0.956)</td>
+  <td>0.064</td>
+</tr>
+</tbody>
+</table>
+<p>The best single model under the paper's protocol is the worst on unseen
+recordings. Same splits for every model, none tuned. Copied from
+<code>reports/results_05.json</code>, written by <code>notebooks/05_models_under_honest_splits</code>.</p>
+<h3 id="does-the-model-know-when-it-does-not-know">Does the model know when it does not know?</h3>
+<p>Share of new recordings of <em>known</em> applications flagged as unfamiliar at
+p &lt;= 0.05, which promises 5%:</p>
+<table>
+<thead>
+<tr>
+  <th>Score</th>
+  <th>Calibrated on random windows</th>
+  <th>Calibrated on unseen recordings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Relative Mahalanobis on the prototypical embedding (the paper's)</td>
+  <td>13.8%</td>
+  <td>6.1%</td>
+</tr>
+<tr>
+  <td>Mahalanobis on the same embedding</td>
+  <td>14.9%</td>
+  <td>6.2%</td>
+</tr>
+<tr>
+  <td>Prototypical network, max probability</td>
+  <td>13.4%</td>
+  <td>6.4%</td>
+</tr>
+<tr>
+  <td>Packet CNN, max probability</td>
+  <td>11.2%</td>
+  <td>6.7%</td>
+</tr>
+<tr>
+  <td>LightGBM, max probability</td>
+  <td>19.9%</td>
+  <td>6.7%</td>
+</tr>
+</tbody>
+</table>
+<p>Calibration data drawn the way a random split draws it breaks the guarantee;
+drawn from unseen recordings it nearly holds. Ten applications, then the
+whole C2 class, held out in turn, three splits each. Copied from
+<code>reports/results_06.json</code>, written by <code>notebooks/06_knowing_when_it_does_not_know</code>.</p>
+<h3 id="what-survives-padding-and-jitter">What survives padding and jitter?</h3>
+<p>Retrained on traffic padded to 1500 bytes (the paper's test), LightGBM's
+macro-F1 on unseen recordings moves from 0.881 to 0.862: the paper's
+claim holds. Trained on clean traffic and then tested on changed traffic,
+macro-F1 on unseen recordings is:</p>
+<table>
+<thead>
+<tr>
+  <th>Model</th>
+  <th>Clean</th>
+  <th>Jitter up to 10 ms</th>
+  <th>Jitter up to 50 ms</th>
+  <th>Padded to 1500 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>LightGBM (features)</td>
+  <td>0.881</td>
+  <td>0.854</td>
+  <td>0.812</td>
+  <td>0.680</td>
+</tr>
+<tr>
+  <td>Prototypical network (the paper's)</td>
+  <td>0.910</td>
+  <td>0.906</td>
+  <td>0.876</td>
+  <td>0.578</td>
+</tr>
+<tr>
+  <td>Packet-sequence CNN</td>
+  <td>0.936</td>
+  <td>0.930</td>
+  <td>0.901</td>
+  <td>0.718</td>
+</tr>
+</tbody>
+</table>
+<p>Features recomputed from packets by a reimplementation checked against the
+release (ADR-0014). Copied from <code>reports/results_07.json</code>, written by
+<code>notebooks/07_robustness</code>.</p>
+<h3 id="does-it-hold-on-real-traffic-over-time">Does it hold on real traffic, over time?</h3>
+<p>CESNET-TLS-Year22 (TLS flows from an ISP backbone, 180 web services), a
+packet-and-flow CNN trained on April:</p>
+<table>
+<thead>
+<tr>
+  <th>Test set</th>
+  <th>Micro-F1</th>
+  <th>Macro-F1 (interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>April, random split</td>
+  <td>0.814</td>
+  <td>0.749 (0.739 to 0.758)</td>
+</tr>
+<tr>
+  <td>April, held-out servers</td>
+  <td>0.641</td>
+  <td>0.543 (0.514 to 0.573)</td>
+</tr>
+<tr>
+  <td>May (one month on)</td>
+  <td>0.796</td>
+  <td>0.735 (0.726 to 0.745)</td>
+</tr>
+<tr>
+  <td>December (eight months on)</td>
+  <td>0.641</td>
+  <td>0.504 (0.492 to 0.516)</td>
+</tr>
+</tbody>
+</table>
+<p>A random split of one month says what the model does for about a month on
+servers it already knows. Copied from <code>reports/results_08.json</code>, written by
+<code>notebooks/08_generalisation</code>.</p>
+<h2 id="reproducing">Reproducing</h2>
+<p>Windows, PowerShell, with <a href="https://docs.astral.sh/uv/">uv</a> installed:</p>
+<pre><code class="language-powershell">uv sync
+.\make.ps1 setup
+.\make.ps1 data     # downloads ~1.06 GB from MIT LL, then builds the cached tables (~6 GB RAM once)
+.\make.ps1 test
+.\make.ps1 nb       # or run each notebook in Jupyter, then .\make.ps1 collect
+.\make.ps1 site     # renders reports\_site, the case-study site
+</code></pre>
+<h2 id="how-the-repo-is-organised">How the repo is organised</h2>
+<ul>
+<li><code>notebooks/</code> the argument, in order; see <code>docs/timeline.md</code></li>
+<li><code>src/etaudit/</code> the logic the notebooks import, tested in <code>tests/</code></li>
+<li><code>docs/adr/</code> every decision that closed off an alternative, and why</li>
+<li><code>docs/data/vnat.md</code> the dataset card</li>
+<li><code>docs/standards/</code> the rules the code follows</li>
+</ul>
+<h2 id="data">Data</h2>
+<p>VNAT is fetched from MIT Lincoln Laboratory and never committed. Its page
+states no licence, so nothing beyond aggregate statistics is redistributed.</p>
+<h2 id="licence">Licence</h2>
+<p>Code: MIT (see <code>LICENSE</code>).</p>
+</div>
+
+<p class="byline">Built by <strong>JT Moeller</strong>, data scientist.
+<a href="https://github.com/jtdata">GitHub</a></p>
+</div>
+<div id="pager"><span></span><a href="00_problem_definition.html" style="text-align:right"><span class="lbl">Next</span>Problem definition</a></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('code-toggle');
+  if (!btn) return;
+  var folds = document.querySelectorAll('details.code-fold');
+  if (!folds.length) { btn.style.display = 'none'; return; }
+  function set(open) {
+    folds.forEach(function (d) { d.open = open; });
+    btn.textContent = open ? 'Hide all code' : 'Show all code';
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    try { localStorage.setItem('showCode', open ? '1' : '0'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('showCode'); } catch (e) {}
+  if (saved === '1') set(true);
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-pressed') !== 'true');
+  });
+})();
+</script>
+</body>
+</html>
