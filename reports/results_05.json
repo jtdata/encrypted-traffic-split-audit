@@ -1,0 +1,488 @@
+{
+  "capture_c2_recall_by_application": {
+    "features+packets": {
+      "rdp": 0.8251231527093597,
+      "ssh": 0.861255230125523
+    },
+    "lightgbm": {
+      "rdp": 0.7647783251231527,
+      "ssh": 0.7067782426778243
+    },
+    "mlp": {
+      "rdp": 0.7832512315270936,
+      "ssh": 0.8376569037656904
+    },
+    "packet_cnn": {
+      "rdp": 0.8448275862068966,
+      "ssh": 0.9394142259414225
+    },
+    "prototypical": {
+      "rdp": 0.8238916256157636,
+      "ssh": 0.8567364016736402
+    }
+  },
+  "capture_recall_by_class": {
+    "features+packets": {
+      "C2": 0.8776852483085895,
+      "CHAT": 0.9990960356562766,
+      "FILE_TRANSFER": 0.9395682969445849,
+      "STREAMING": 0.9262859593320947,
+      "VOIP": 0.9809114228196636
+    },
+    "lightgbm": {
+      "C2": 0.7516913886430928,
+      "CHAT": 0.9987156017707364,
+      "FILE_TRANSFER": 0.92392594239675,
+      "STREAMING": 0.9031916784720609,
+      "VOIP": 0.9260963226655804
+    },
+    "mlp": {
+      "C2": 0.8251895026919713,
+      "CHAT": 0.9977143226996033,
+      "FILE_TRANSFER": 0.9127203948924711,
+      "STREAMING": 0.8637356770682979,
+      "VOIP": 0.9473521007857654
+    },
+    "packet_cnn": {
+      "C2": 0.9310061836810487,
+      "CHAT": 0.9982449053531213,
+      "FILE_TRANSFER": 0.90765374785715,
+      "STREAMING": 0.9028014494266314,
+      "VOIP": 0.971214453122694
+    },
+    "prototypical": {
+      "C2": 0.8408115789054689,
+      "CHAT": 0.9985210548797212,
+      "FILE_TRANSFER": 0.924122919036769,
+      "STREAMING": 0.8504523124492998,
+      "VOIP": 0.9663812585232808
+    }
+  },
+  "comparison": [
+    {
+      "capture": 0.9246141069039785,
+      "capture_ci": [
+        0.8854516751690271,
+        0.9555272059702303
+      ],
+      "gap": 0.07132951633424778,
+      "gap_ci": [
+        0.040239091612473,
+        0.11057882089817192
+      ],
+      "metric": "micro_f1",
+      "model": "lightgbm",
+      "vs_lightgbm": 0.0,
+      "vs_lightgbm_ci": [
+        0.0,
+        0.0
+      ],
+      "window": 0.9959436232382263
+    },
+    {
+      "capture": 0.8756410561057528,
+      "capture_ci": [
+        0.8228222282039624,
+        0.9213340170317204
+      ],
+      "gap": 0.11431913769254931,
+      "gap_ci": [
+        0.06865379806472684,
+        0.16734623745502528
+      ],
+      "metric": "macro_f1",
+      "model": "lightgbm",
+      "vs_lightgbm": 0.0,
+      "vs_lightgbm_ci": [
+        0.0,
+        0.0
+      ],
+      "window": 0.9899601937983021
+    },
+    {
+      "capture": 0.9397623534086528,
+      "capture_ci": [
+        0.9200500113759172,
+        0.9569772483074274
+      ],
+      "gap": 0.054634346488218966,
+      "gap_ci": [
+        0.03703580101007608,
+        0.07418655725743777
+      ],
+      "metric": "micro_f1",
+      "model": "prototypical",
+      "vs_lightgbm": 0.015148246504674279,
+      "vs_lightgbm_ci": [
+        -0.014360919765389373,
+        0.05316325379932467
+      ],
+      "window": 0.9943966998968717
+    },
+    {
+      "capture": 0.8995533470008514,
+      "capture_ci": [
+        0.8709223875082026,
+        0.9281467697050352
+      ],
+      "gap": 0.0882469346830943,
+      "gap_ci": [
+        0.05919855283449763,
+        0.11658981578731437
+      ],
+      "metric": "macro_f1",
+      "model": "prototypical",
+      "vs_lightgbm": 0.02391229089509861,
+      "vs_lightgbm_ci": [
+        -0.015229974507705414,
+        0.07327352701964909
+      ],
+      "window": 0.9878002816839457
+    },
+    {
+      "capture": 0.9349867560648846,
+      "capture_ci": [
+        0.9131481898035159,
+        0.9528219755295244
+      ],
+      "gap": 0.05607546462951207,
+      "gap_ci": [
+        0.03831816834115102,
+        0.07804019994244782
+      ],
+      "metric": "micro_f1",
+      "model": "mlp",
+      "vs_lightgbm": 0.010372649160906078,
+      "vs_lightgbm_ci": [
+        -0.01759788520101645,
+        0.042716386527443806
+      ],
+      "window": 0.9910622206943966
+    },
+    {
+      "capture": 0.8945952016849921,
+      "capture_ci": [
+        0.8623326776909446,
+        0.920050061689428
+      ],
+      "gap": 0.0853295594233282,
+      "gap_ci": [
+        0.05969500364233487,
+        0.11834406616817127
+      ],
+      "metric": "macro_f1",
+      "model": "mlp",
+      "vs_lightgbm": 0.018954145579239245,
+      "vs_lightgbm_ci": [
+        -0.020959234200261214,
+        0.05927739962270914
+      ],
+      "window": 0.9799247611083203
+    },
+    {
+      "capture": 0.96168919399168,
+      "capture_ci": [
+        0.9504285427859015,
+        0.9723042271139654
+      ],
+      "gap": 0.030713693598557357,
+      "gap_ci": [
+        0.02022065070680677,
+        0.04185395108610884
+      ],
+      "metric": "micro_f1",
+      "model": "packet_cnn",
+      "vs_lightgbm": 0.037075087087701464,
+      "vs_lightgbm_ci": [
+        0.010077427674614609,
+        0.07157712856731255
+      ],
+      "window": 0.9924028875902373
+    },
+    {
+      "capture": 0.9357308886241675,
+      "capture_ci": [
+        0.9250654215189573,
+        0.9519177633762048
+      ],
+      "gap": 0.04548035770941217,
+      "gap_ci": [
+        0.02838246109931299,
+        0.05589811826481025
+      ],
+      "metric": "macro_f1",
+      "model": "packet_cnn",
+      "vs_lightgbm": 0.06008983251841471,
+      "vs_lightgbm_ci": [
+        0.023287980378067324,
+        0.10908712866052925
+      ],
+      "window": 0.9812112463335797
+    },
+    {
+      "capture": 0.9565354404567257,
+      "capture_ci": [
+        0.935126466986406,
+        0.9753324258753341
+      ],
+      "gap": 0.0403363367863131,
+      "gap_ci": [
+        0.021750261558184797,
+        0.061544604899327185
+      ],
+      "metric": "micro_f1",
+      "model": "features+packets",
+      "vs_lightgbm": 0.03192133355274718,
+      "vs_lightgbm_ci": [
+        0.01717957160350817,
+        0.05247504240681368
+      ],
+      "window": 0.9968717772430388
+    },
+    {
+      "capture": 0.9280592963562917,
+      "capture_ci": [
+        0.8986465179924037,
+        0.9564430232785593
+      ],
+      "gap": 0.06435791111129263,
+      "gap_ci": [
+        0.03592053588559761,
+        0.09358350979522521
+      ],
+      "metric": "macro_f1",
+      "model": "features+packets",
+      "vs_lightgbm": 0.05241824025053887,
+      "vs_lightgbm_ci": [
+        0.03141833801113452,
+        0.08208630451030358
+      ],
+      "window": 0.9924172074675843
+    }
+  ],
+  "lightgbm_vs_cnn_per_recording": {
+    "both_below_half": 0.014150943396226415,
+    "only_cnn_below_half": 0.014150943396226415,
+    "only_lightgbm_below_half": 0.04245283018867924,
+    "recordings": 424,
+    "spearman": 0.7380956314431981
+  },
+  "macro_f1_ranking": {
+    "lightgbm": {
+      "capture_macro_f1": 0.8756410561057528,
+      "capture_rank": 4,
+      "window_macro_f1": 0.9899601937983021,
+      "window_rank": 1
+    },
+    "mlp": {
+      "capture_macro_f1": 0.8945952016849921,
+      "capture_rank": 3,
+      "window_macro_f1": 0.9799247611083203,
+      "window_rank": 4
+    },
+    "packet_cnn": {
+      "capture_macro_f1": 0.9357308886241675,
+      "capture_rank": 1,
+      "window_macro_f1": 0.9812112463335797,
+      "window_rank": 3
+    },
+    "prototypical": {
+      "capture_macro_f1": 0.8995533470008514,
+      "capture_rank": 2,
+      "window_macro_f1": 0.9878002816839457,
+      "window_rank": 2
+    }
+  },
+  "n_boot": 1000,
+  "n_trials": 10,
+  "sequence_length": 128,
+  "share_truncated_by_class": {
+    "C2": 0.3472906403940887,
+    "CHAT": 0.010177121049026324,
+    "FILE_TRANSFER": 0.8076416337285902,
+    "STREAMING": 0.3786242183058556,
+    "VOIP": 0.9943820224719101
+  },
+  "summary": {
+    "capture|features+packets": {
+      "log_loss_mean": 0.12642913238512524,
+      "log_loss_std": 0.04107946103489762,
+      "macro_f1_mean": 0.9280592963562917,
+      "macro_f1_std": 0.041585363449887794,
+      "micro_f1_mean": 0.9565354404567257,
+      "micro_f1_std": 0.02652618553975834,
+      "recall_C2_mean": 0.8776852483085895,
+      "recall_C2_std": 0.12228017921173912,
+      "recall_CHAT_mean": 0.9990960356562766,
+      "recall_CHAT_std": 0.0007869822304241004,
+      "recall_FILE_TRANSFER_mean": 0.9395682969445849,
+      "recall_FILE_TRANSFER_std": 0.02614070682152578,
+      "recall_STREAMING_mean": 0.9262859593320947,
+      "recall_STREAMING_std": 0.07552039440578559,
+      "recall_VOIP_mean": 0.9809114228196636,
+      "recall_VOIP_std": 0.014178382720933278
+    },
+    "capture|lightgbm": {
+      "log_loss_mean": 0.36012996835970357,
+      "log_loss_std": 0.24641624515070562,
+      "macro_f1_mean": 0.8756410561057528,
+      "macro_f1_std": 0.05564699006228961,
+      "micro_f1_mean": 0.9246141069039785,
+      "micro_f1_std": 0.04446060052004787,
+      "recall_C2_mean": 0.7516913886430928,
+      "recall_C2_std": 0.18722326396773947,
+      "recall_CHAT_mean": 0.9987156017707364,
+      "recall_CHAT_std": 0.0009951997723520814,
+      "recall_FILE_TRANSFER_mean": 0.92392594239675,
+      "recall_FILE_TRANSFER_std": 0.02626715572420336,
+      "recall_STREAMING_mean": 0.9031916784720609,
+      "recall_STREAMING_std": 0.07835336262088874,
+      "recall_VOIP_mean": 0.9260963226655804,
+      "recall_VOIP_std": 0.17697709975301337
+    },
+    "capture|mlp": {
+      "log_loss_mean": 0.29638726468154586,
+      "log_loss_std": 0.12264646168584774,
+      "macro_f1_mean": 0.8945952016849921,
+      "macro_f1_std": 0.04168957769697628,
+      "micro_f1_mean": 0.9349867560648846,
+      "micro_f1_std": 0.026804520458386005,
+      "recall_C2_mean": 0.8251895026919713,
+      "recall_C2_std": 0.11326454802187037,
+      "recall_CHAT_mean": 0.9977143226996033,
+      "recall_CHAT_std": 0.0014767772938437628,
+      "recall_FILE_TRANSFER_mean": 0.9127203948924711,
+      "recall_FILE_TRANSFER_std": 0.04100815544620795,
+      "recall_STREAMING_mean": 0.8637356770682979,
+      "recall_STREAMING_std": 0.08812788000530815,
+      "recall_VOIP_mean": 0.9473521007857654,
+      "recall_VOIP_std": 0.08082801703645741
+    },
+    "capture|packet_cnn": {
+      "log_loss_mean": 0.1443384329446991,
+      "log_loss_std": 0.033029778927691114,
+      "macro_f1_mean": 0.9357308886241675,
+      "macro_f1_std": 0.018204319492254654,
+      "micro_f1_mean": 0.96168919399168,
+      "micro_f1_std": 0.006986556359311791,
+      "recall_C2_mean": 0.9310061836810487,
+      "recall_C2_std": 0.05569987406950525,
+      "recall_CHAT_mean": 0.9982449053531213,
+      "recall_CHAT_std": 0.0015978289727604676,
+      "recall_FILE_TRANSFER_mean": 0.90765374785715,
+      "recall_FILE_TRANSFER_std": 0.045948437363580924,
+      "recall_STREAMING_mean": 0.9028014494266314,
+      "recall_STREAMING_std": 0.0756404082488907,
+      "recall_VOIP_mean": 0.971214453122694,
+      "recall_VOIP_std": 0.026689270056152653
+    },
+    "capture|prototypical": {
+      "log_loss_mean": 0.45108894059231996,
+      "log_loss_std": 0.19377889200504003,
+      "macro_f1_mean": 0.8995533470008514,
+      "macro_f1_std": 0.03524546130674797,
+      "micro_f1_mean": 0.9397623534086528,
+      "micro_f1_std": 0.02275728482155529,
+      "recall_C2_mean": 0.8408115789054689,
+      "recall_C2_std": 0.11104467841460118,
+      "recall_CHAT_mean": 0.9985210548797212,
+      "recall_CHAT_std": 0.0011520426283649539,
+      "recall_FILE_TRANSFER_mean": 0.924122919036769,
+      "recall_FILE_TRANSFER_std": 0.028746993748396146,
+      "recall_STREAMING_mean": 0.8504523124492998,
+      "recall_STREAMING_std": 0.08538331726520437,
+      "recall_VOIP_mean": 0.9663812585232808,
+      "recall_VOIP_std": 0.03907672085253512
+    },
+    "window|features+packets": {
+      "log_loss_mean": 0.014912408434753407,
+      "log_loss_std": 0.004240293398603271,
+      "macro_f1_mean": 0.9924172074675843,
+      "macro_f1_std": 0.0031856510499178154,
+      "micro_f1_mean": 0.9968717772430388,
+      "micro_f1_std": 0.0011623655004391834,
+      "recall_C2_mean": 0.9941538461538462,
+      "recall_C2_std": 0.003059781310805396,
+      "recall_CHAT_mean": 0.9992172211350294,
+      "recall_CHAT_std": 0.0005259137474428238,
+      "recall_FILE_TRANSFER_mean": 0.9710526315789474,
+      "recall_FILE_TRANSFER_std": 0.010379087338771232,
+      "recall_STREAMING_mean": 0.9977272727272727,
+      "recall_STREAMING_std": 0.002240939311780167,
+      "recall_VOIP_mean": 0.9888888888888889,
+      "recall_VOIP_std": 0.019422386077225046
+    },
+    "window|lightgbm": {
+      "log_loss_mean": 0.025191462024561916,
+      "log_loss_std": 0.010539630930475143,
+      "macro_f1_mean": 0.9899601937983021,
+      "macro_f1_std": 0.004372738179446148,
+      "micro_f1_mean": 0.9959436232382263,
+      "micro_f1_std": 0.0016589399400347262,
+      "recall_C2_mean": 0.9932307692307691,
+      "recall_C2_std": 0.004050957468334641,
+      "recall_CHAT_mean": 0.9990215264187867,
+      "recall_CHAT_std": 0.0007649079843156397,
+      "recall_FILE_TRANSFER_mean": 0.9697368421052632,
+      "recall_FILE_TRANSFER_std": 0.013589415249850575,
+      "recall_STREAMING_mean": 0.993465909090909,
+      "recall_STREAMING_std": 0.005019832682082798,
+      "recall_VOIP_mean": 0.9805555555555555,
+      "recall_VOIP_std": 0.018748571047515344
+    },
+    "window|mlp": {
+      "log_loss_mean": 0.035438776332779885,
+      "log_loss_std": 0.007068075796323561,
+      "macro_f1_mean": 0.9799247611083203,
+      "macro_f1_std": 0.004662658234790675,
+      "micro_f1_mean": 0.9910622206943966,
+      "micro_f1_std": 0.0018405383756398624,
+      "recall_C2_mean": 0.9892307692307692,
+      "recall_C2_std": 0.00652713951864502,
+      "recall_CHAT_mean": 0.9979941291585128,
+      "recall_CHAT_std": 0.0008458122948395486,
+      "recall_FILE_TRANSFER_mean": 0.9460526315789475,
+      "recall_FILE_TRANSFER_std": 0.023578386062658944,
+      "recall_STREAMING_mean": 0.9727272727272727,
+      "recall_STREAMING_std": 0.012997999952101129,
+      "recall_VOIP_mean": 0.9833333333333334,
+      "recall_VOIP_std": 0.019422386077225025
+    },
+    "window|packet_cnn": {
+      "log_loss_mean": 0.027953532066934288,
+      "log_loss_std": 0.008347647716974637,
+      "macro_f1_mean": 0.9812112463335797,
+      "macro_f1_std": 0.005587302993493423,
+      "micro_f1_mean": 0.9924028875902373,
+      "micro_f1_std": 0.002164752739971469,
+      "recall_C2_mean": 0.976923076923077,
+      "recall_C2_std": 0.011444058258677635,
+      "recall_CHAT_mean": 0.998825831702544,
+      "recall_CHAT_std": 0.0007718303696151227,
+      "recall_FILE_TRANSFER_mean": 0.9460526315789473,
+      "recall_FILE_TRANSFER_std": 0.017488949155593733,
+      "recall_STREAMING_mean": 0.9909090909090909,
+      "recall_STREAMING_std": 0.009545153915419836,
+      "recall_VOIP_mean": 0.9777777777777779,
+      "recall_VOIP_std": 0.0315359006776415
+    },
+    "window|prototypical": {
+      "log_loss_mean": 0.036189190854481454,
+      "log_loss_std": 0.012470269684421576,
+      "macro_f1_mean": 0.9878002816839457,
+      "macro_f1_std": 0.00359275202682799,
+      "micro_f1_mean": 0.9943966998968717,
+      "micro_f1_std": 0.0015377717574763887,
+      "recall_C2_mean": 0.9947692307692307,
+      "recall_C2_std": 0.002076764792955548,
+      "recall_CHAT_mean": 0.9987769080234834,
+      "recall_CHAT_std": 0.0009296929428401438,
+      "recall_FILE_TRANSFER_mean": 0.9644736842105264,
+      "recall_FILE_TRANSFER_std": 0.011267747876022053,
+      "recall_STREAMING_mean": 0.9821022727272727,
+      "recall_STREAMING_std": 0.008684285240992679,
+      "recall_VOIP_mean": 0.9888888888888889,
+      "recall_VOIP_std": 0.014344382763731182
+    }
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "alpha": 0.1,
+  "apps": {
+    "netflix": {
+      "case": "new application",
+      "category": "STREAMING",
+      "class_still_known": true,
+      "recordings": 3,
+      "windows": 431
+    },
+    "rdp": {
+      "case": "new application",
+      "category": "C2",
+      "class_still_known": true,
+      "recordings": 8,
+      "windows": 237
+    },
+    "rdp+ssh": {
+      "case": "new class",
+      "category": "C2",
+      "class_still_known": false,
+      "recordings": 18,
+      "windows": 1624
+    },
+    "rsync": {
+      "case": "new application",
+      "category": "FILE_TRANSFER",
+      "class_still_known": true,
+      "recordings": 4,
+      "windows": 86
+    },
+    "scp": {
+      "case": "new application",
+      "category": "FILE_TRANSFER",
+      "class_still_known": true,
+      "recordings": 4,
+      "windows": 531
+    },
+    "sftp": {
+      "case": "new application",
+      "category": "FILE_TRANSFER",
+      "class_still_known": true,
+      "recordings": 8,
+      "windows": 142
+    },
+    "skype-chat": {
+      "case": "new class",
+      "category": "CHAT",
+      "class_still_known": false,
+      "recordings": 110,
+      "windows": 10219
+    },
+    "ssh": {
+      "case": "new application",
+      "category": "C2",
+      "class_still_known": true,
+      "recordings": 10,
+      "windows": 1387
+    },
+    "vimeo": {
+      "case": "new application",
+      "category": "STREAMING",
+      "class_still_known": true,
+      "recordings": 2,
+      "windows": 898
+    },
+    "voip": {
+      "case": "new class",
+      "category": "VOIP",
+      "class_still_known": false,
+      "recordings": 6,
+      "windows": 178
+    },
+    "youtube": {
+      "case": "new application",
+      "category": "STREAMING",
+      "class_still_known": true,
+      "recordings": 7,
+      "windows": 430
+    }
+  },
+  "auroc_by_app": {
+    "netflix": {
+      "lightgbm / msp": 0.7599239265366527,
+      "packet_cnn / msp": 0.8417126541622796,
+      "prototypical / md": 0.7483758824510298,
+      "prototypical / msp": 0.7039091402156231,
+      "prototypical / rmd": 0.5459042142830465
+    },
+    "rdp": {
+      "lightgbm / msp": 0.8813015820280924,
+      "packet_cnn / msp": 0.8209809368583979,
+      "prototypical / md": 0.8642087879935563,
+      "prototypical / msp": 0.6426085151576716,
+      "prototypical / rmd": 0.7793642247958802
+    },
+    "rdp+ssh": {
+      "lightgbm / msp": 0.9083964090362281,
+      "packet_cnn / msp": 0.8402533664866351,
+      "prototypical / md": 0.8725503101770239,
+      "prototypical / msp": 0.654007505285016,
+      "prototypical / rmd": 0.6604481590108432
+    },
+    "rsync": {
+      "lightgbm / msp": 0.7144492590379175,
+      "packet_cnn / msp": 0.8289339882513028,
+      "prototypical / md": 0.7565753126912624,
+      "prototypical / msp": 0.6844434235919284,
+      "prototypical / rmd": 0.32402572761785403
+    },
+    "scp": {
+      "lightgbm / msp": 0.7626064360258563,
+      "packet_cnn / msp": 0.8511650521668234,
+      "prototypical / md": 0.8668135318593891,
+      "prototypical / msp": 0.6671515989575315,
+      "prototypical / rmd": 0.5572527325549698
+    },
+    "sftp": {
+      "lightgbm / msp": 0.7693915956005557,
+      "packet_cnn / msp": 0.8581109328445263,
+      "prototypical / md": 0.8130822225030728,
+      "prototypical / msp": 0.667199495661615,
+      "prototypical / rmd": 0.537276163427981
+    },
+    "skype-chat": {
+      "lightgbm / msp": 0.44785045781296473,
+      "packet_cnn / msp": 0.04079582421540857,
+      "prototypical / md": 0.485231235938941,
+      "prototypical / msp": 0.32000116896223657,
+      "prototypical / rmd": 0.5595494311779411
+    },
+    "ssh": {
+      "lightgbm / msp": 0.9185500843102411,
+      "packet_cnn / msp": 0.9349979620099459,
+      "prototypical / md": 0.8756055570403101,
+      "prototypical / msp": 0.7556381655031116,
+      "prototypical / rmd": 0.7133417235630302
+    },
+    "vimeo": {
+      "lightgbm / msp": 0.7853803275552477,
+      "packet_cnn / msp": 0.8682284515059453,
+      "prototypical / md": 0.7708949353093936,
+      "prototypical / msp": 0.6764822859814039,
+      "prototypical / rmd": 0.5256082213148
+    },
+    "voip": {
+      "lightgbm / msp": 0.7857250766568232,
+      "packet_cnn / msp": 0.8211221372548732,
+      "prototypical / md": 0.7577377240025497,
+      "prototypical / msp": 0.49071107257313296,
+      "prototypical / rmd": 0.7575760061169441
+    },
+    "youtube": {
+      "lightgbm / msp": 0.794684513221983,
+      "packet_cnn / msp": 0.7778340446523542,
+      "prototypical / md": 0.7648046935380531,
+      "prototypical / msp": 0.5902888615095391,
+      "prototypical / rmd": 0.5863941037474745
+    }
+  },
+  "conformal_coverage": {
+    "lightgbm|coverage|recording_cal": 0.8557916112110961,
+    "lightgbm|coverage|window_cal": 0.603931050357212,
+    "lightgbm|set_size|recording_cal": 1.06861923247883,
+    "lightgbm|set_size|window_cal": 0.607047797371276,
+    "packet_cnn|coverage|recording_cal": 0.8660459065569871,
+    "packet_cnn|coverage|window_cal": 0.6563354129312614,
+    "packet_cnn|set_size|recording_cal": 0.9621171665536659,
+    "packet_cnn|set_size|window_cal": 0.6685441195928713,
+    "prototypical|coverage|recording_cal": 0.8588860488852578,
+    "prototypical|coverage|window_cal": 0.6899606698261016,
+    "prototypical|set_size|recording_cal": 1.1879588301463875,
+    "prototypical|set_size|window_cal": 0.7192766073220306
+  },
+  "conformal_ood": {
+    "lightgbm|recording_cal|ood_empty|new application": 0.2655614013134128,
+    "lightgbm|recording_cal|ood_empty|new class": 0.26310092679716857,
+    "lightgbm|recording_cal|ood_set_size|new application": 1.2831358642758577,
+    "lightgbm|recording_cal|ood_set_size|new class": 0.7816761945694958,
+    "lightgbm|window_cal|ood_empty|new application": 0.9415905884460664,
+    "lightgbm|window_cal|ood_empty|new class": 0.7251665463280295,
+    "lightgbm|window_cal|ood_set_size|new application": 0.058409411553933664,
+    "lightgbm|window_cal|ood_set_size|new class": 0.27483345367197054,
+    "packet_cnn|recording_cal|ood_empty|new application": 0.32523405795047616,
+    "packet_cnn|recording_cal|ood_empty|new class": 0.2232515697742354,
+    "packet_cnn|recording_cal|ood_set_size|new application": 0.8646112100184338,
+    "packet_cnn|recording_cal|ood_set_size|new class": 0.8120303748641515,
+    "packet_cnn|window_cal|ood_empty|new application": 0.9295608474611381,
+    "packet_cnn|window_cal|ood_empty|new class": 0.6002586660830601,
+    "packet_cnn|window_cal|ood_set_size|new application": 0.07043915253886186,
+    "packet_cnn|window_cal|ood_set_size|new class": 0.39974133391693983,
+    "prototypical|recording_cal|ood_empty|new application": 0.19867028373050835,
+    "prototypical|recording_cal|ood_empty|new class": 0.16143592003872834,
+    "prototypical|recording_cal|ood_set_size|new application": 1.1790837629477455,
+    "prototypical|recording_cal|ood_set_size|new class": 0.9316104263096734,
+    "prototypical|window_cal|ood_empty|new application": 0.6354333123937521,
+    "prototypical|window_cal|ood_empty|new class": 0.34708515222379477,
+    "prototypical|window_cal|ood_set_size|new application": 0.3645666876062479,
+    "prototypical|window_cal|ood_set_size|new class": 0.6529148477762052
+  },
+  "detection_by_case": {
+    "lightgbm / msp|auroc|new application": 0.7982859655395682,
+    "lightgbm / msp|auroc|new class": 0.7139906478353386,
+    "lightgbm / msp|fpr_at_95tpr|new application": 0.3766114177326221,
+    "lightgbm / msp|fpr_at_95tpr|new class": 0.4063734574392616,
+    "packet_cnn / msp|auroc|new application": 0.8477455028064469,
+    "packet_cnn / msp|auroc|new class": 0.5673904426523056,
+    "packet_cnn / msp|fpr_at_95tpr|new application": 0.3243752596707074,
+    "packet_cnn / msp|fpr_at_95tpr|new class": 0.5131923322118436,
+    "prototypical / md|auroc|new application": 0.8075451154232584,
+    "prototypical / md|auroc|new class": 0.7051730900395048,
+    "prototypical / md|fpr_at_95tpr|new application": 0.3652123078337051,
+    "prototypical / md|fpr_at_95tpr|new class": 0.4767933426318112,
+    "prototypical / msp|auroc|new application": 0.6734651858223031,
+    "prototypical / msp|auroc|new class": 0.4882399156067952,
+    "prototypical / msp|fpr_at_95tpr|new application": 0.8420566918305137,
+    "prototypical / msp|fpr_at_95tpr|new class": 0.9131282296843454,
+    "prototypical / rmd|auroc|new application": 0.5711458889131295,
+    "prototypical / rmd|auroc|new class": 0.6591911987685761,
+    "prototypical / rmd|fpr_at_95tpr|new application": 0.9218956291712477,
+    "prototypical / rmd|fpr_at_95tpr|new class": 0.7287829447431325
+  },
+  "detection_rate": {
+    "lightgbm / msp|recording_cal|new application": 0.1808529615592657,
+    "lightgbm / msp|recording_cal|new class": 0.26964470117188566,
+    "lightgbm / msp|window_cal|new application": 0.3657767288180431,
+    "lightgbm / msp|window_cal|new class": 0.5151364861746349,
+    "packet_cnn / msp|recording_cal|new application": 0.18698697254404117,
+    "packet_cnn / msp|recording_cal|new class": 0.192152110067361,
+    "packet_cnn / msp|window_cal|new application": 0.27346016804265444,
+    "packet_cnn / msp|window_cal|new class": 0.28932113191407016,
+    "prototypical / md|recording_cal|new application": 0.15674211948416938,
+    "prototypical / md|recording_cal|new class": 0.1579083355144465,
+    "prototypical / md|window_cal|new application": 0.24634267358669115,
+    "prototypical / md|window_cal|new class": 0.38064099409526936,
+    "prototypical / msp|recording_cal|new application": 0.15729845201269702,
+    "prototypical / msp|recording_cal|new class": 0.1273549070441072,
+    "prototypical / msp|window_cal|new application": 0.20946486658027877,
+    "prototypical / msp|window_cal|new class": 0.2269909239134333,
+    "prototypical / rmd|recording_cal|new application": 0.1412416186244909,
+    "prototypical / rmd|recording_cal|new class": 0.1846887516837228,
+    "prototypical / rmd|window_cal|new application": 0.22411685646292515,
+    "prototypical / rmd|window_cal|new class": 0.3334556145543138
+  },
+  "false_alarm": {
+    "lightgbm / msp|max|recording_cal": 0.16030723488602577,
+    "lightgbm / msp|max|window_cal": 0.3756019261637239,
+    "lightgbm / msp|mean|recording_cal": 0.06738157700950596,
+    "lightgbm / msp|mean|window_cal": 0.1988821291737777,
+    "lightgbm / msp|min|recording_cal": 0.01610644257703081,
+    "lightgbm / msp|min|window_cal": 0.0883940620782726,
+    "packet_cnn / msp|max|recording_cal": 0.16922695738354807,
+    "packet_cnn / msp|max|window_cal": 0.23542221146866682,
+    "packet_cnn / msp|mean|recording_cal": 0.06710181928565048,
+    "packet_cnn / msp|mean|window_cal": 0.11169288022005378,
+    "packet_cnn / msp|min|recording_cal": 0.009723040659988214,
+    "packet_cnn / msp|min|window_cal": 0.04198927933293627,
+    "prototypical / md|max|recording_cal": 0.1252720677146312,
+    "prototypical / md|max|window_cal": 0.3303506650544135,
+    "prototypical / md|mean|recording_cal": 0.06173509223302402,
+    "prototypical / md|mean|window_cal": 0.1487469017654394,
+    "prototypical / md|min|recording_cal": 0.015485407980941036,
+    "prototypical / md|min|window_cal": 0.08281649033199562,
+    "prototypical / msp|max|recording_cal": 0.12140733399405351,
+    "prototypical / msp|max|window_cal": 0.2638452237001209,
+    "prototypical / msp|mean|recording_cal": 0.06370667464712106,
+    "prototypical / msp|mean|window_cal": 0.1342237634186975,
+    "prototypical / msp|min|recording_cal": 0.017857142857142856,
+    "prototypical / msp|min|window_cal": 0.06785844582269245,
+    "prototypical / rmd|max|recording_cal": 0.11269649334945586,
+    "prototypical / rmd|max|window_cal": 0.320677146311971,
+    "prototypical / rmd|mean|recording_cal": 0.06113090967096899,
+    "prototypical / rmd|mean|window_cal": 0.1384806891289999,
+    "prototypical / rmd|min|recording_cal": 0.007955215085444903,
+    "prototypical / rmd|min|window_cal": 0.06442577030812324
+  },
+  "id_test_micro_f1": {
+    "lightgbm": {
+      "max": 0.975033738191633,
+      "mean": 0.8837371987449856,
+      "min": 0.737037037037037
+    },
+    "packet_cnn": {
+      "max": 0.9753711201079622,
+      "mean": 0.9030319910428853,
+      "min": 0.7469150737962739
+    },
+    "prototypical": {
+      "max": 0.9730594825286744,
+      "mean": 0.8836589786933525,
+      "min": 0.6133333333333333
+    }
+  },
+  "level": 0.05,
+  "n_trials_per_app": 3,
+  "new_application_recognised_as_own_class": {
+    "netflix": {
+      "lightgbm": 0.7053364269141531,
+      "packet_cnn": 0.7842227378190255,
+      "prototypical": 0.7215777262180975
+    },
+    "rdp": {
+      "lightgbm": 0.0,
+      "packet_cnn": 0.06469760900140648,
+      "prototypical": 0.004219409282700422
+    },
+    "rsync": {
+      "lightgbm": 0.875968992248062,
+      "packet_cnn": 0.6472868217054264,
+      "prototypical": 0.9147286821705426
+    },
+    "scp": {
+      "lightgbm": 0.7765222849968613,
+      "packet_cnn": 0.7865662272441933,
+      "prototypical": 0.8562460765850597
+    },
+    "sftp": {
+      "lightgbm": 0.6737089201877934,
+      "packet_cnn": 0.3145539906103286,
+      "prototypical": 0.704225352112676
+    },
+    "ssh": {
+      "lightgbm": 0.023311703917327564,
+      "packet_cnn": 0.12569093967796202,
+      "prototypical": 0.0136986301369863
+    },
+    "vimeo": {
+      "lightgbm": 0.8630289532293987,
+      "packet_cnn": 0.7520415738678545,
+      "prototypical": 0.7702301410541945
+    },
+    "youtube": {
+      "lightgbm": 0.5643410852713179,
+      "packet_cnn": 0.5961240310077519,
+      "prototypical": 0.662015503875969
+    }
+  },
+  "new_class_absorbed_by": {
+    "rdp+ssh|lightgbm": {
+      "C2": 0.0,
+      "CHAT": 0.3840311986863711,
+      "FILE_TRANSFER": 0.19047619047619047,
+      "STREAMING": 0.37561576354679804,
+      "VOIP": 0.049876847290640396,
+      "mean_max_probability_id_test": 0.9891376406406908,
+      "mean_max_probability_ood": 0.9254246873843108
+    },
+    "rdp+ssh|packet_cnn": {
+      "C2": 0.0,
+      "CHAT": 0.36165845648604267,
+      "FILE_TRANSFER": 0.49692118226600984,
+      "STREAMING": 0.12007389162561577,
+      "VOIP": 0.021346469622331693,
+      "mean_max_probability_id_test": 0.9717413615461133,
+      "mean_max_probability_ood": 0.8791589956875276
+    },
+    "rdp+ssh|prototypical": {
+      "C2": 0.0,
+      "CHAT": 0.2261904761904762,
+      "FILE_TRANSFER": 0.5535714285714286,
+      "STREAMING": 0.16974548440065682,
+      "VOIP": 0.050492610837438424,
+      "mean_max_probability_id_test": 0.9964764669810752,
+      "mean_max_probability_ood": 0.983397405101195
+    },
+    "skype-chat|lightgbm": {
+      "C2": 0.96522816974916,
+      "CHAT": 0.0,
+      "FILE_TRANSFER": 0.003131421861238869,
+      "STREAMING": 0.030270411325309065,
+      "VOIP": 0.001369997064292005,
+      "mean_max_probability_id_test": 0.9637943405027217,
+      "mean_max_probability_ood": 0.9943080874559018
+    },
+    "skype-chat|packet_cnn": {
+      "C2": 0.9704145872068369,
+      "CHAT": 0.0,
+      "FILE_TRANSFER": 0.0030988028835176305,
+      "STREAMING": 0.026486609909645433,
+      "VOIP": 0.0,
+      "mean_max_probability_id_test": 0.8682351944412138,
+      "mean_max_probability_ood": 0.9899042256060998
+    },
+    "skype-chat|prototypical": {
+      "C2": 0.9602048471800894,
+      "CHAT": 0.0,
+      "FILE_TRANSFER": 0.006589033499690119,
+      "STREAMING": 0.029715888704048014,
+      "VOIP": 0.0034902306161724893,
+      "mean_max_probability_id_test": 0.9905245159096348,
+      "mean_max_probability_ood": 0.9972993446309757
+    },
+    "voip|lightgbm": {
+      "C2": 0.5318352059925093,
+      "CHAT": 0.46441947565543074,
+      "FILE_TRANSFER": 0.0,
+      "STREAMING": 0.003745318352059925,
+      "VOIP": 0.0,
+      "mean_max_probability_id_test": 0.9713636803889643,
+      "mean_max_probability_ood": 0.9434704750574465
+    },
+    "voip|packet_cnn": {
+      "C2": 0.23220973782771537,
+      "CHAT": 0.033707865168539325,
+      "FILE_TRANSFER": 0.0898876404494382,
+      "STREAMING": 0.6441947565543071,
+      "VOIP": 0.0,
+      "mean_max_probability_id_test": 0.9439741069049614,
+      "mean_max_probability_ood": 0.8418484653308523
+    },
+    "voip|prototypical": {
+      "C2": 0.5037453183520599,
+      "CHAT": 0.3782771535580524,
+      "FILE_TRANSFER": 0.0149812734082397,
+      "STREAMING": 0.10299625468164794,
+      "VOIP": 0.0,
+      "mean_max_probability_id_test": 0.9920174780222595,
+      "mean_max_probability_ood": 0.9856116836250969
+    }
+  }
+}

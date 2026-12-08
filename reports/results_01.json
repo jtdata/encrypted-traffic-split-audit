@@ -1,0 +1,79 @@
+{
+  "alignment_coverage": {
+    "capture": 0.9772742330881866,
+    "connection": 0.8929304975816603,
+    "epoch": 0.8221029616378454
+  },
+  "census": {
+    "C2": {
+      "applications": 2,
+      "capture_files": 18,
+      "connections": 610,
+      "max_windows_per_connection": 438,
+      "median_windows_per_connection": 1.0,
+      "top_capture_share": 0.4766009852216749,
+      "top_connection_share": 0.2697044334975369,
+      "windows": 1624
+    },
+    "CHAT": {
+      "applications": 1,
+      "capture_files": 110,
+      "connections": 390,
+      "max_windows_per_connection": 327,
+      "median_windows_per_connection": 1.0,
+      "top_capture_share": 0.03434778354046384,
+      "top_connection_share": 0.03199921714453469,
+      "windows": 10219
+    },
+    "FILE_TRANSFER": {
+      "applications": 3,
+      "capture_files": 16,
+      "connections": 462,
+      "max_windows_per_connection": 84,
+      "median_windows_per_connection": 1.0,
+      "top_capture_share": 0.5111989459815547,
+      "top_connection_share": 0.11067193675889328,
+      "windows": 759
+    },
+    "STREAMING": {
+      "applications": 3,
+      "capture_files": 12,
+      "connections": 1100,
+      "max_windows_per_connection": 44,
+      "median_windows_per_connection": 1.0,
+      "top_capture_share": 0.4872086412734508,
+      "top_connection_share": 0.025014212620807278,
+      "windows": 1759
+    },
+    "VOIP": {
+      "applications": 1,
+      "capture_files": 6,
+      "connections": 6,
+      "max_windows_per_connection": 45,
+      "median_windows_per_connection": 33.5,
+      "top_capture_share": 0.25280898876404495,
+      "top_connection_share": 0.25280898876404495,
+      "windows": 178
+    }
+  },
+  "independent_check_share": 0.9949102414196299,
+  "label_changes_between_consecutive_rows": 5787,
+  "linked_rows": 14539,
+  "linked_share": 0.9632942423640098,
+  "linked_share_by_class": {
+    "C2": 0.9695522388059702,
+    "CHAT": 0.9734235092398552,
+    "FILE_TRANSFER": 0.8918918918918919,
+    "STREAMING": 0.9633077765607886,
+    "VOIP": 0.7325102880658436
+  },
+  "links_in_swapped_orientation": 2,
+  "released_rows": 15093,
+  "released_rows_by_class": {
+    "C2": 1675,
+    "CHAT": 10498,
+    "FILE_TRANSFER": 851,
+    "STREAMING": 1826,
+    "VOIP": 243
+  }
+}

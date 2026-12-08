@@ -1,0 +1,143 @@
+{
+  "adversarial_auc": {
+    "capture": {
+      "max": 0.8246741491187002,
+      "mean": 0.7873374218733868,
+      "min": 0.7464498918932666
+    },
+    "connection": {
+      "max": 0.7169354751855679,
+      "mean": 0.6550451563520613,
+      "min": 0.6124782133146605
+    },
+    "window": {
+      "max": 0.5060887623933432,
+      "mean": 0.502994260506009,
+      "min": 0.49794682024268977
+    }
+  },
+  "neighbours_by_class": {
+    "C2|capture": {
+      "median_distance": 3.91445940899362,
+      "nearest_neighbour_accuracy": 0.7557094445263003,
+      "same_capture": 0.0,
+      "same_connection": 0.0
+    },
+    "C2|connection": {
+      "median_distance": 1.875910693475631,
+      "nearest_neighbour_accuracy": 0.9459239130434782,
+      "same_capture": 0.5478260869565217,
+      "same_connection": 0.0
+    },
+    "C2|window": {
+      "median_distance": 1.45691518284252,
+      "nearest_neighbour_accuracy": 0.9895384615384616,
+      "same_capture": 0.8578461538461538,
+      "same_connection": 0.3630769230769231
+    },
+    "CHAT|capture": {
+      "median_distance": 1.284244110602884,
+      "nearest_neighbour_accuracy": 0.9985166754390162,
+      "same_capture": 0.0,
+      "same_connection": 0.0
+    },
+    "CHAT|connection": {
+      "median_distance": 1.227810173328058,
+      "nearest_neighbour_accuracy": 0.9985565819861432,
+      "same_capture": 0.000962278675904542,
+      "same_connection": 0.0
+    },
+    "CHAT|window": {
+      "median_distance": 1.2179142908198148,
+      "nearest_neighbour_accuracy": 0.9989236790606654,
+      "same_capture": 0.03498043052837573,
+      "same_connection": 0.03424657534246575
+    },
+    "FILE_TRANSFER|capture": {
+      "median_distance": 2.0772505667557883,
+      "nearest_neighbour_accuracy": 0.9330229226361032,
+      "same_capture": 0.0,
+      "same_connection": 0.0
+    },
+    "FILE_TRANSFER|connection": {
+      "median_distance": 1.5774272407868755,
+      "nearest_neighbour_accuracy": 0.9630110317975341,
+      "same_capture": 0.4127190136275146,
+      "same_connection": 0.0
+    },
+    "FILE_TRANSFER|window": {
+      "median_distance": 1.276035772143598,
+      "nearest_neighbour_accuracy": 0.9625,
+      "same_capture": 0.5697368421052632,
+      "same_connection": 0.12828947368421054
+    },
+    "STREAMING|capture": {
+      "median_distance": 3.636325835494172,
+      "nearest_neighbour_accuracy": 0.8351232793828468,
+      "same_capture": 0.0,
+      "same_connection": 0.0
+    },
+    "STREAMING|connection": {
+      "median_distance": 2.5413772630170985,
+      "nearest_neighbour_accuracy": 0.9662447257383966,
+      "same_capture": 0.5842475386779185,
+      "same_connection": 0.0
+    },
+    "STREAMING|window": {
+      "median_distance": 2.4862146936013945,
+      "nearest_neighbour_accuracy": 0.9633522727272728,
+      "same_capture": 0.6900568181818182,
+      "same_connection": 0.13465909090909092
+    },
+    "VOIP|capture": {
+      "median_distance": 1.8710921476563676,
+      "nearest_neighbour_accuracy": 0.9461538461538461,
+      "same_capture": 0.0,
+      "same_connection": 0.0
+    },
+    "VOIP|connection": {
+      "median_distance": 2.3441374040299903,
+      "nearest_neighbour_accuracy": 0.8146788990825689,
+      "same_capture": 0.0,
+      "same_connection": 0.0
+    },
+    "VOIP|window": {
+      "median_distance": 0.7290989643619694,
+      "nearest_neighbour_accuracy": 0.9916666666666667,
+      "same_capture": 0.8666666666666667,
+      "same_connection": 0.8666666666666667
+    }
+  },
+  "recording_identification": {
+    "C2": {
+      "class_known_baseline": 0.49363057324840764,
+      "nearest_neighbour_identifies": 0.9012738853503185,
+      "recordings": 9,
+      "test_windows": 314
+    },
+    "CHAT": {
+      "class_known_baseline": 0.03416300634455832,
+      "nearest_neighbour_identifies": 0.03513909224011713,
+      "recordings": 105,
+      "test_windows": 2049
+    },
+    "FILE_TRANSFER": {
+      "class_known_baseline": 0.5531914893617021,
+      "nearest_neighbour_identifies": 0.6099290780141844,
+      "recordings": 8,
+      "test_windows": 141
+    },
+    "STREAMING": {
+      "class_known_baseline": 0.49854227405247814,
+      "nearest_neighbour_identifies": 0.7142857142857143,
+      "recordings": 8,
+      "test_windows": 343
+    },
+    "VOIP": {
+      "class_known_baseline": 0.28125,
+      "nearest_neighbour_identifies": 0.8125,
+      "recordings": 4,
+      "test_windows": 32
+    }
+  }
+}

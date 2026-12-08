@@ -1,0 +1,94 @@
+{
+  "confusion_counts_summed": [
+    [
+      3228,
+      7,
+      5,
+      10,
+      0
+    ],
+    [
+      5,
+      20420,
+      5,
+      10,
+      0
+    ],
+    [
+      13,
+      2,
+      1474,
+      31,
+      0
+    ],
+    [
+      7,
+      10,
+      6,
+      3497,
+      0
+    ],
+    [
+      4,
+      0,
+      0,
+      3,
+      353
+    ]
+  ],
+  "n_features": 125,
+  "n_trials": 10,
+  "n_windows": 14539,
+  "paper_micro_f1": {
+    "mean": 0.982,
+    "sd": 0.004
+  },
+  "per_class_recall": {
+    "C2": {
+      "paper_fig4": 0.97,
+      "this_notebook": 0.9932307692307693
+    },
+    "CHAT": {
+      "paper_fig4": 0.99,
+      "this_notebook": 0.9990215264187867
+    },
+    "FILE_TRANSFER": {
+      "paper_fig4": 0.94,
+      "this_notebook": 0.9697368421052631
+    },
+    "STREAMING": {
+      "paper_fig4": 0.95,
+      "this_notebook": 0.993465909090909
+    },
+    "VOIP": {
+      "paper_fig4": 1.0,
+      "this_notebook": 0.9805555555555555
+    }
+  },
+  "summary": {
+    "log_loss_mean": 0.025191462024561916,
+    "log_loss_std": 0.010539630930475143,
+    "macro_f1_mean": 0.9899601937983021,
+    "macro_f1_std": 0.004372738179446153,
+    "micro_f1_mean": 0.9959436232382262,
+    "micro_f1_std": 0.0016589399400347303,
+    "n_test_mean": 2909.0,
+    "n_test_std": 0.0,
+    "n_train_mean": 11630.0,
+    "n_train_std": 0.0,
+    "recall_C2_mean": 0.9932307692307691,
+    "recall_C2_std": 0.004050957468334655,
+    "recall_CHAT_mean": 0.9990215264187867,
+    "recall_CHAT_std": 0.0007649079843156455,
+    "recall_FILE_TRANSFER_mean": 0.9697368421052632,
+    "recall_FILE_TRANSFER_std": 0.013589415249850583,
+    "recall_STREAMING_mean": 0.993465909090909,
+    "recall_STREAMING_std": 0.005019832682082806,
+    "recall_VOIP_mean": 0.9805555555555555,
+    "recall_VOIP_std": 0.018748571047515365,
+    "test_share_same_capture_in_train_mean": 0.9993124785149534,
+    "test_share_same_capture_in_train_std": 0.0006063369568155433,
+    "test_share_same_connection_in_train_mean": 0.8537641801306292,
+    "test_share_same_connection_in_train_std": 0.004077748859821404
+  }
+}

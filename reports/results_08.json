@@ -1,0 +1,471 @@
+{
+  "accuracy_by_seen_server": {
+    "mean|April (held out)|False": 0.5611814345991561,
+    "mean|April (held out)|True": 0.8198915583384379,
+    "mean|later months|False": 0.6089550952040791,
+    "mean|later months|True": 0.7243471763213192,
+    "size|April (held out)|False": 1896.0,
+    "size|April (held out)|True": 88158.0,
+    "size|later months|False": 162388.0,
+    "size|later months|True": 797612.0
+  },
+  "asn_concentration": {
+    "networks": 105,
+    "services": 180,
+    "services_with_flows_in_top5": 77,
+    "top5_flow_share": 0.6352466666666666
+  },
+  "drift": [
+    {
+      "macro_f1": 0.72711363559692,
+      "micro_f1": 0.7971979529220211,
+      "month": 1,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.7130741363507109,
+      "micro_f1": 0.7872333333333333,
+      "month": 2,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.3793560491965746,
+      "micro_f1": 0.3388,
+      "month": 3,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0009464842907412463,
+      "micro_f1": 0.02658222222222222,
+      "month": 4,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0009250897890851489,
+      "micro_f1": 0.025683333333333332,
+      "month": 5,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0008875266903528487,
+      "micro_f1": 0.024550000000000002,
+      "month": 6,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.000928060301636034,
+      "micro_f1": 0.023383333333333336,
+      "month": 7,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0009560816750579739,
+      "micro_f1": 0.02420833333333333,
+      "month": 8,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0009809149277183195,
+      "micro_f1": 0.025716666666666665,
+      "month": 9,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0008586919433213333,
+      "micro_f1": 0.026083333333333337,
+      "month": 10,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0009184142565477845,
+      "micro_f1": 0.02716666666666667,
+      "month": 11,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.0009039969754733937,
+      "micro_f1": 0.02594166666666667,
+      "month": 12,
+      "train_month": 1
+    },
+    {
+      "macro_f1": 0.3830783377335632,
+      "micro_f1": 0.5023933333333334,
+      "month": 1,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.4384703538534945,
+      "micro_f1": 0.5591833333333334,
+      "month": 2,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.6380916910046954,
+      "micro_f1": 0.7185083333333333,
+      "month": 3,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.7493936174326463,
+      "micro_f1": 0.8144563537168313,
+      "month": 4,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.7346038746206333,
+      "micro_f1": 0.79595,
+      "month": 5,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.6887482700039672,
+      "micro_f1": 0.7698999999999999,
+      "month": 6,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.6222744216615567,
+      "micro_f1": 0.7269666666666666,
+      "month": 7,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.5903386014782787,
+      "micro_f1": 0.7008666666666667,
+      "month": 8,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.5605678037486612,
+      "micro_f1": 0.6807666666666666,
+      "month": 9,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.5427488548375646,
+      "micro_f1": 0.6731333333333334,
+      "month": 10,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.5079627049259864,
+      "micro_f1": 0.6503749999999999,
+      "month": 11,
+      "train_month": 4
+    },
+    {
+      "macro_f1": 0.5018550981183201,
+      "micro_f1": 0.6406666666666666,
+      "month": 12,
+      "train_month": 4
+    }
+  ],
+  "headline": {
+    "April, held-out servers": {
+      "flows": 29380.0,
+      "macro_ci": [
+        0.5139513392627918,
+        0.5729676437946528
+      ],
+      "macro_f1": 0.5434594915287223,
+      "micro_ci": [
+        0.5863162993801105,
+        0.6963412305148318
+      ],
+      "micro_f1": 0.6413287649474712
+    },
+    "April, random split": {
+      "flows": 30018.0,
+      "macro_ci": [
+        0.7386518809648921,
+        0.7584521149829846
+      ],
+      "macro_f1": 0.7485519979739383,
+      "micro_ci": [
+        0.8062957096426266,
+        0.8225936234242
+      ],
+      "micro_f1": 0.8144446665334133
+    },
+    "December (eight months on)": {
+      "flows": 40000.0,
+      "macro_ci": [
+        0.49153711636399205,
+        0.5156320565569031
+      ],
+      "macro_f1": 0.5035845864604476,
+      "micro_ci": [
+        0.6239461690268279,
+        0.6573871643065056
+      ],
+      "micro_f1": 0.6406666666666667
+    },
+    "May (one month on)": {
+      "flows": 40000.0,
+      "macro_ci": [
+        0.7260178690133912,
+        0.7449328962253357
+      ],
+      "macro_f1": 0.7354753826193634,
+      "micro_ci": [
+        0.7862594202514706,
+        0.8056405797485295
+      ],
+      "micro_f1": 0.79595
+    }
+  },
+  "jan_to_apr_input_shift_top": {
+    "DIR_4": {
+      "april_mean": -0.019406666979193687,
+      "january_mean": -0.5189666748046875,
+      "shift_in_sd": 0.5421867966651917
+    },
+    "DIR_6": {
+      "april_mean": 0.1596333384513855,
+      "january_mean": -0.119439996778965,
+      "shift_in_sd": 0.29469650983810425
+    },
+    "FLOW_ENDREASON_END": {
+      "april_mean": 0.779906690120697,
+      "january_mean": 0.0,
+      "shift_in_sd": 2.6621432304382324
+    },
+    "FLOW_ENDREASON_IDLE": {
+      "april_mean": 0.1947866678237915,
+      "january_mean": 0.0,
+      "shift_in_sd": 0.6955649256706238
+    },
+    "SIZE_11": {
+      "april_mean": 237.4664306640625,
+      "january_mean": 354.4452209472656,
+      "shift_in_sd": 0.2422136664390564
+    },
+    "SIZE_3": {
+      "april_mean": 797.8312377929688,
+      "january_mean": 1011.3062133789062,
+      "shift_in_sd": 0.37125393748283386
+    },
+    "SIZE_4": {
+      "april_mean": 621.6923828125,
+      "january_mean": 892.530517578125,
+      "shift_in_sd": 0.5037880539894104
+    },
+    "SIZE_5": {
+      "april_mean": 358.49212646484375,
+      "january_mean": 580.3257446289062,
+      "shift_in_sd": 0.4370259642601013
+    }
+  },
+  "monthly": [
+    {
+      "flows": 150000,
+      "month": 1,
+      "servers": 7458,
+      "services": 180
+    },
+    {
+      "flows": 40000,
+      "month": 2,
+      "servers": 4289,
+      "services": 179
+    },
+    {
+      "flows": 40000,
+      "month": 3,
+      "servers": 4176,
+      "services": 179
+    },
+    {
+      "flows": 150000,
+      "month": 4,
+      "servers": 6877,
+      "services": 180
+    },
+    {
+      "flows": 40000,
+      "month": 5,
+      "servers": 4074,
+      "services": 178
+    },
+    {
+      "flows": 40000,
+      "month": 6,
+      "servers": 4062,
+      "services": 176
+    },
+    {
+      "flows": 40000,
+      "month": 7,
+      "servers": 3806,
+      "services": 175
+    },
+    {
+      "flows": 40000,
+      "month": 8,
+      "servers": 3744,
+      "services": 176
+    },
+    {
+      "flows": 40000,
+      "month": 9,
+      "servers": 3949,
+      "services": 177
+    },
+    {
+      "flows": 40000,
+      "month": 10,
+      "servers": 3880,
+      "services": 179
+    },
+    {
+      "flows": 40000,
+      "month": 11,
+      "servers": 3841,
+      "services": 179
+    },
+    {
+      "flows": 40000,
+      "month": 12,
+      "servers": 3667,
+      "services": 176
+    }
+  ],
+  "n_boot": 200,
+  "n_trials": 3,
+  "overlap_with_april_servers": [
+    {
+      "month": 1,
+      "share_to_april_servers": 0.85364
+    },
+    {
+      "month": 2,
+      "share_to_april_servers": 0.898525
+    },
+    {
+      "month": 3,
+      "share_to_april_servers": 0.934575
+    },
+    {
+      "month": 5,
+      "share_to_april_servers": 0.95425
+    },
+    {
+      "month": 6,
+      "share_to_april_servers": 0.90615
+    },
+    {
+      "month": 7,
+      "share_to_april_servers": 0.8707
+    },
+    {
+      "month": 8,
+      "share_to_april_servers": 0.84445
+    },
+    {
+      "month": 9,
+      "share_to_april_servers": 0.81085
+    },
+    {
+      "month": 10,
+      "share_to_april_servers": 0.777375
+    },
+    {
+      "month": 11,
+      "share_to_april_servers": 0.751175
+    },
+    {
+      "month": 12,
+      "share_to_april_servers": 0.75535
+    }
+  ],
+  "server_services": [
+    {
+      "flows": 105189.0,
+      "n_services": 1,
+      "servers": 6178,
+      "share_of_flows": 0.70126
+    },
+    {
+      "flows": 22307.0,
+      "n_services": 2,
+      "servers": 500,
+      "share_of_flows": 0.14871333333333334
+    },
+    {
+      "flows": 4509.0,
+      "n_services": 3,
+      "servers": 115,
+      "share_of_flows": 0.03006
+    },
+    {
+      "flows": 4887.0,
+      "n_services": 4,
+      "servers": 45,
+      "share_of_flows": 0.03258
+    },
+    {
+      "flows": 270.0,
+      "n_services": 5,
+      "servers": 13,
+      "share_of_flows": 0.0018
+    },
+    {
+      "flows": 262.0,
+      "n_services": 6,
+      "servers": 13,
+      "share_of_flows": 0.0017466666666666668
+    },
+    {
+      "flows": 3925.0,
+      "n_services": 7,
+      "servers": 7,
+      "share_of_flows": 0.026166666666666668
+    },
+    {
+      "flows": 8651.0,
+      "n_services": 8,
+      "servers": 6,
+      "share_of_flows": 0.05767333333333333
+    }
+  ],
+  "top_asns": [
+    {
+      "DST_ASN": 15169,
+      "cumulative_flow_share": 0.26676,
+      "flows": 40014,
+      "services": 27
+    },
+    {
+      "DST_ASN": 8075,
+      "cumulative_flow_share": 0.4720533333333333,
+      "flows": 30794,
+      "services": 19
+    },
+    {
+      "DST_ASN": 43037,
+      "cumulative_flow_share": 0.5432266666666666,
+      "flows": 10676,
+      "services": 8
+    },
+    {
+      "DST_ASN": 32934,
+      "cumulative_flow_share": 0.5929866666666667,
+      "flows": 7464,
+      "services": 6
+    },
+    {
+      "DST_ASN": 16625,
+      "cumulative_flow_share": 0.6352466666666666,
+      "flows": 6339,
+      "services": 25
+    }
+  ],
+  "unseen_service_share": {
+    "1|random": 0.0,
+    "1|temporal": 0.0,
+    "4|random": 0.0,
+    "4|server": 0.04821449782413856,
+    "4|temporal": 0.0
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "agreement_by_family": {
+    "active_max": {
+      "mean": 0.997248779145746,
+      "min": 0.997248779145746
+    },
+    "active_mean": {
+      "mean": 0.9963546323681134,
+      "min": 0.9963546323681134
+    },
+    "active_min": {
+      "mean": 0.9973863401884586,
+      "min": 0.9973863401884586
+    },
+    "active_std_dev": {
+      "mean": 0.9984868285301602,
+      "min": 0.9984868285301602
+    },
+    "iat_max": {
+      "mean": 0.999610243712314,
+      "min": 0.9993809753077928
+    },
+    "iat_mean": {
+      "mean": 0.9977990233165968,
+      "min": 0.9977302427952404
+    },
+    "iat_min": {
+      "mean": 0.999587316871862,
+      "min": 0.9993121947864365
+    },
+    "iat_std_dev": {
+      "mean": 0.9936263383543115,
+      "min": 0.9935346309925029
+    },
+    "idle_max": {
+      "mean": 1.0,
+      "min": 1.0
+    },
+    "idle_mean": {
+      "mean": 0.9995873168718619,
+      "min": 0.9995873168718619
+    },
+    "idle_min": {
+      "mean": 0.9996560973932183,
+      "min": 0.9996560973932183
+    },
+    "idle_std_dev": {
+      "mean": 0.9995873168718619,
+      "min": 0.9995873168718619
+    },
+    "log_bytes_per_sec": {
+      "mean": 0.9968360960176078,
+      "min": 0.9968360960176078
+    },
+    "log_mean_abs_detail_coeffs": {
+      "mean": 0.9892437846217336,
+      "min": 0.9817731618405667
+    },
+    "log_std_dev_detail_coeffs": {
+      "mean": 0.9917234105967857,
+      "min": 0.987688286677213
+    },
+    "log_total_incoming_bytes": {
+      "mean": 1.0,
+      "min": 1.0
+    },
+    "log_total_incoming_packets": {
+      "mean": 1.0,
+      "min": 1.0
+    },
+    "log_total_outgoing_bytes": {
+      "mean": 1.0,
+      "min": 1.0
+    },
+    "log_total_outgoing_packets": {
+      "mean": 1.0,
+      "min": 1.0
+    },
+    "rel_eng": {
+      "mean": 0.9967990603522622,
+      "min": 0.9916775569158814
+    },
+    "shannon_entropy": {
+      "mean": 0.9916746910608248,
+      "min": 0.9801224293280143
+    }
+  },
+  "padding_retrained": [
+    {
+      "condition": "clean",
+      "mean": 0.9960811275352356,
+      "metric": "micro_f1",
+      "model": "lightgbm",
+      "protocol": "window",
+      "std": 0.0014957872232914484
+    },
+    {
+      "condition": "clean",
+      "mean": 0.9900746050604038,
+      "metric": "macro_f1",
+      "model": "lightgbm",
+      "protocol": "window",
+      "std": 0.0037366403242144026
+    },
+    {
+      "condition": "padded_1500",
+      "mean": 0.9940873152286009,
+      "metric": "micro_f1",
+      "model": "lightgbm",
+      "protocol": "window",
+      "std": 0.0023134073534172087
+    },
+    {
+      "condition": "padded_1500",
+      "mean": 0.9874854753597697,
+      "metric": "macro_f1",
+      "model": "lightgbm",
+      "protocol": "window",
+      "std": 0.005145245383882753
+    },
+    {
+      "condition": "clean",
+      "mean": 0.9273140241952209,
+      "metric": "micro_f1",
+      "model": "lightgbm",
+      "protocol": "capture",
+      "std": 0.044784319674420425
+    },
+    {
+      "condition": "clean",
+      "mean": 0.8808288707921772,
+      "metric": "macro_f1",
+      "model": "lightgbm",
+      "protocol": "capture",
+      "std": 0.05752240849592383
+    },
+    {
+      "condition": "padded_1500",
+      "mean": 0.9140513314058094,
+      "metric": "micro_f1",
+      "model": "lightgbm",
+      "protocol": "capture",
+      "std": 0.05988236748414664
+    },
+    {
+      "condition": "padded_1500",
+      "mean": 0.8618730191051407,
+      "metric": "macro_f1",
+      "model": "lightgbm",
+      "protocol": "capture",
+      "std": 0.0719792287737575
+    },
+    {
+      "condition": "padded_1500",
+      "mean": 0.9510201270879757,
+      "metric": "micro_f1",
+      "model": "packet_cnn",
+      "protocol": "capture",
+      "std": 0.01602292704821986
+    },
+    {
+      "condition": "padded_1500",
+      "mean": 0.9263988214918338,
+      "metric": "macro_f1",
+      "model": "packet_cnn",
+      "protocol": "capture",
+      "std": 0.017979646197566153
+    }
+  ],
+  "reimplementation": {
+    "features_matching_99pct_of_windows": 100,
+    "n_features": 125,
+    "windows_matching_every_feature": 0.9423619231033771,
+    "worst_feature": "in_shannon_entropy_12",
+    "worst_feature_share": 0.9801224293280143
+  },
+  "sanity_capture": {
+    "recomputed": {
+      "macro_f1": 0.8808288707921772,
+      "micro_f1": 0.9273140241952209
+    },
+    "released": {
+      "macro_f1": 0.8756410561057528,
+      "micro_f1": 0.9246141069039784
+    }
+  },
+  "shift_drop": {
+    "lightgbm|max|jitter_10ms": 0.15309888921885362,
+    "lightgbm|max|jitter_1ms": 0.08576701422274191,
+    "lightgbm|max|jitter_50ms": 0.18146505274501268,
+    "lightgbm|max|padded_1500": 0.2711273689460645,
+    "lightgbm|mean|jitter_10ms": 0.026838851627133575,
+    "lightgbm|mean|jitter_1ms": 0.0058163435520330094,
+    "lightgbm|mean|jitter_50ms": 0.06835543476642071,
+    "lightgbm|mean|padded_1500": 0.2006877310197576,
+    "lightgbm|min|jitter_10ms": -0.027247456773289103,
+    "lightgbm|min|jitter_1ms": -0.051289167219446874,
+    "lightgbm|min|jitter_50ms": 0.010780932842030189,
+    "lightgbm|min|padded_1500": 0.11527908757168337,
+    "packet_cnn|max|jitter_10ms": 0.029000418687428642,
+    "packet_cnn|max|jitter_1ms": 0.00519469831253061,
+    "packet_cnn|max|jitter_50ms": 0.12285446443065862,
+    "packet_cnn|max|padded_1500": 0.5791547486031592,
+    "packet_cnn|mean|jitter_10ms": 0.005715346889649242,
+    "packet_cnn|mean|jitter_1ms": 0.0003021911270217004,
+    "packet_cnn|mean|jitter_50ms": 0.03522656336017625,
+    "packet_cnn|mean|padded_1500": 0.21799661274393847,
+    "packet_cnn|min|jitter_10ms": -0.005413861991437119,
+    "packet_cnn|min|jitter_1ms": -0.0027689197251538067,
+    "packet_cnn|min|jitter_50ms": 0.008454185181485108,
+    "packet_cnn|min|padded_1500": -0.004935054279225581,
+    "prototypical|max|jitter_10ms": 0.014627547296172994,
+    "prototypical|max|jitter_1ms": 0.003079070581047283,
+    "prototypical|max|jitter_50ms": 0.057476981564882124,
+    "prototypical|max|padded_1500": 0.5467192314933782,
+    "prototypical|mean|jitter_10ms": 0.004381004669232258,
+    "prototypical|mean|jitter_1ms": 0.00041180072370811116,
+    "prototypical|mean|jitter_50ms": 0.033937735506160596,
+    "prototypical|mean|padded_1500": 0.3317880053523283,
+    "prototypical|min|jitter_10ms": -0.007111272157491744,
+    "prototypical|min|jitter_1ms": -0.0036878403021353146,
+    "prototypical|min|jitter_50ms": -0.004102518181505754,
+    "prototypical|min|padded_1500": 0.1547371526502097
+  },
+  "shift_macro_f1": {
+    "lightgbm": {
+      "clean": 0.8808288707921772,
+      "jitter_10ms": 0.8539900191650436,
+      "jitter_1ms": 0.8750125272401441,
+      "jitter_50ms": 0.8124734360257564,
+      "padded_1500": 0.6801411397724195
+    },
+    "packet_cnn": {
+      "clean": 0.9357308886241675,
+      "jitter_10ms": 0.9300155417345183,
+      "jitter_1ms": 0.9354286974971459,
+      "jitter_50ms": 0.9005043252639913,
+      "padded_1500": 0.7177342758802291
+    },
+    "prototypical": {
+      "clean": 0.9102667016652184,
+      "jitter_10ms": 0.9058856969959862,
+      "jitter_1ms": 0.9098549009415103,
+      "jitter_50ms": 0.8763289661590579,
+      "padded_1500": 0.5784786963128901
+    }
+  },
+  "shift_recall": {
+    "lightgbm|clean": {
+      "C2": 0.7648654371384811,
+      "CHAT": 0.998668073253626,
+      "FILE_TRANSFER": 0.9269542097900437,
+      "STREAMING": 0.903051070160368,
+      "VOIP": 0.9260963226655804
+    },
+    "lightgbm|padded_1500": {
+      "C2": 0.22839870578121113,
+      "CHAT": 0.9924908093132958,
+      "FILE_TRANSFER": 0.9262552456432213,
+      "STREAMING": 0.6891917218831813,
+      "VOIP": 0.9249912036791056
+    },
+    "packet_cnn|clean": {
+      "C2": 0.9310061836810487,
+      "CHAT": 0.9982449053531213,
+      "FILE_TRANSFER": 0.90765374785715,
+      "STREAMING": 0.9028014494266314,
+      "VOIP": 0.971214453122694
+    },
+    "packet_cnn|padded_1500": {
+      "C2": 0.5326833340629369,
+      "CHAT": 0.9987620499598517,
+      "FILE_TRANSFER": 0.7950699139991942,
+      "STREAMING": 0.613748603541592,
+      "VOIP": 0.6040848874484175
+    },
+    "prototypical|clean": {
+      "C2": 0.8790235737043683,
+      "CHAT": 0.9984707570250151,
+      "FILE_TRANSFER": 0.923823674110599,
+      "STREAMING": 0.8558735765643263,
+      "VOIP": 0.9708549256445224
+    },
+    "prototypical|padded_1500": {
+      "C2": 0.3081681911709782,
+      "CHAT": 0.7902478123727015,
+      "FILE_TRANSFER": 0.6365840766357684,
+      "STREAMING": 0.5260421035972336,
+      "VOIP": 0.8031935662882479
+    }
+  }
+}
