@@ -9,7 +9,10 @@ absolute paths and personally identifying values, so this step removes the
 run metadata and then refuses to continue if a home-directory path is still
 present anywhere in a notebook, outputs included.
 
-The cells and their outputs are not altered.
+Warnings that libraries print to stderr name the file that raised them, and on
+a developer machine that file sits under the project's `.venv`. Those paths are
+rewritten relative to the project root, so `<root>\\.venv\\Lib\\...` becomes
+`.venv\\Lib\\...`. Nothing else in the cells or their outputs is altered.
 
 Usage:
     uv run python scripts/export_executed.py <destination directory>
@@ -33,13 +36,23 @@ RUN_METADATA_KEYS = ("papermill", "execution")
 HOME_PATH = re.compile(r"[A-Za-z]:\\+Users\\+[^\\\"]+|/(?:Users|home)/[^/\"\s]+")
 
 
-def scrub(nb: nbformat.NotebookNode) -> nbformat.NotebookNode:
-    """Drop run metadata from the notebook and from every cell."""
+def relative_to_root(text: str, root: Path = ROOT) -> str:
+    """Rewrite absolute paths under the project root as paths relative to it."""
+    for prefix in {str(root), root.as_posix()}:
+        text = re.sub(re.escape(prefix) + r"[\\/]", "", text, flags=re.IGNORECASE)
+    return text
+
+
+def scrub(nb: nbformat.NotebookNode, root: Path = ROOT) -> nbformat.NotebookNode:
+    """Drop run metadata and make project paths in stream output relative."""
     for key in RUN_METADATA_KEYS:
         nb.metadata.pop(key, None)
     for cell in nb.cells:
         for key in RUN_METADATA_KEYS:
             cell.metadata.pop(key, None)
+        for output in cell.get("outputs", []):
+            if output.get("output_type") == "stream":
+                output["text"] = relative_to_root(output["text"], root)
     return nb
 
 
