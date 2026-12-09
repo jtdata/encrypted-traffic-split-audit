@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The validation checklist | Why random splits lie about encrypted traffic</title>
+<title>The validation checklist | Same traffic, different split</title>
 <meta name="description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
 <meta name="author" content="JT Moeller">
 <meta property="og:type" content="article">
-<meta property="og:title" content="The validation checklist | Why random splits lie about encrypted traffic">
+<meta property="og:title" content="The validation checklist | Same traffic, different split">
 <meta property="og:description" content="How much of an encrypted-traffic classifier&#x27;s reported accuracy comes from recognising recordings it trained on: macro-F1 falls by 0.114 when whole recordings are held out.">
 <meta property="og:url" content="https://jtdata.github.io/encrypted-traffic-split-audit/checklist.html">
 <meta property="og:image" content="https://jtdata.github.io/encrypted-traffic-split-audit/assets/the_gap.png">
@@ -20,14 +20,14 @@
 <nav id="site-nav" aria-label="Site">
   <input type="checkbox" id="nav-toggle" class="vh">
   <div class="navhead">
-    <a class="brand" href="index.html">Why random splits lie about encrypted traffic</a>
+    <a class="brand" href="index.html">Same traffic, different split</a>
     <label for="nav-toggle" class="btn menu-btn">Menu</label>
   </div>
   <div class="navbody">
     <div class="sub">A split-protocol audit of encrypted-traffic classification. Every
     number is computed by the notebook it appears in.</div>
     <ol><li><a class="item" href="index.html">Summary and headline results</a></li></ol>
-    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The illusion</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a class="item" href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">The mechanism and the gap</span></div><ol><li><a class="item" href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a class="item" href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">Beyond accuracy</span></div><ol><li><a class="item" href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a class="item" href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a class="item" href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">Generalisation</span></div><ol><li><a class="item" href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The published claim</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_sessions_behind_the_windows.html"><span class="num">01</span>The sessions behind the windows</a></li><li><a class="item" href="02_paper_protocol.html"><span class="num">02</span>The paper's protocol</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">Why windows leak</span></div><ol><li><a class="item" href="03_recording_fingerprints.html"><span class="num">03</span>Recording fingerprints</a></li><li><a class="item" href="04_the_gap.html"><span class="num">04</span>The gap</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">What it costs a security team</span></div><ol><li><a class="item" href="05_models_under_honest_splits.html"><span class="num">05</span>Models under honest splits</a></li><li><a class="item" href="06_knowing_when_it_does_not_know.html"><span class="num">06</span>Knowing when it does not know</a></li><li><a class="item" href="07_robustness.html"><span class="num">07</span>Robustness</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">On a real network</span></div><ol><li><a class="item" href="08_generalisation.html"><span class="num">08</span>Generalisation: real ISP traffic and time</a></li></ol>
     <div class="grouplabel">Reusable artifacts</div>
     <ol><li><a class="item active" href="checklist.html">The validation checklist</a></li><li><a class="item" href="practice.html">What it means in practice</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
       <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>

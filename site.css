@@ -150,6 +150,7 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
   text-transform: uppercase; color: var(--accent); background: var(--finding-bg);
   border: 1px solid #CFE0FB; border-radius: 99px; padding: 4px 12px; }
 .hero h1 { font-size: 44px; line-height: 1.1; letter-spacing: -.022em; margin: 16px 0 14px; }
+.hero .subtitle { font-size: 21px; line-height: 1.4; color: #36414E; margin: -6px 0 14px; font-weight: 500; }
 .hero .lead { font-size: 19px; line-height: 1.55; color: #36414E; max-width: 760px; margin: 0; }
 .hero .lead strong { color: var(--ink); }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
@@ -201,6 +202,8 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
 .artifact:hover { border-color: var(--accent); }
 .artifact b { display: block; font-size: 15.5px; margin-bottom: 3px; }
 .artifact span { font-size: 13.5px; color: var(--muted); line-height: 1.5; display: block; }
+.artifact ul.preview { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+.byline.companion { margin-top: 6px; border-top: none; padding-top: 0; }
 #site-main .landing .md-page { max-width: none; padding: 0; margin: 0; }
 .landing .md-page h2 { font-size: 21px; }
 .byline { border-top: 1px solid var(--rule); margin-top: 44px; padding-top: 18px;
