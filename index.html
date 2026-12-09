@@ -47,19 +47,24 @@
   <span class="badge">Security ML audit</span>
   <h1>Same traffic, different split</h1>
   <p class="subtitle">Re-testing a published VPN traffic classifier on recordings it has never seen</p>
-  <p class="lead">A published encrypted-traffic classifier scores 98% by testing on
-  pieces of the same recordings it trained on. Holding out whole recordings costs
-  <strong>0.114</strong> macro-F1, reverses the ranking of model families
-  (LightGBM goes from first to last; a packet-sequence CNN comes
-  first), and breaks the uncertainty guarantees. A replication on a year of ISP traffic
-  shows the same pattern.</p>
+  <p class="lead">A published VPN traffic classifier reports
+  98% accuracy, but it was tested on slices of the same recordings it
+  learned from, so part of what it learned was to recognise recordings, not applications.
+  On new traffic it scores lower: <strong>macro-F1</strong>, which weights every traffic
+  type equally so rare ones aren't drowned out, falls from 0.99 to
+  0.88. The model that ranks first in the published test ranks
+  last on new recordings. And its <strong>uncertainty guarantee</strong>, a threshold
+  meant to flag unfamiliar traffic while raising false alarms on only
+  5% of familiar traffic, raises them on
+  11%&ndash;20%: two to
+  four times the promised rate.</p>
   <div class="cta">
     <a class="btn primary" href="00_problem_definition.html">Read the case study</a>
     <a class="btn" href="checklist.html">The 8-point checklist</a>
     <a class="btn" href="https://github.com/jtdata/encrypted-traffic-split-audit">Source on GitHub</a>
   </div>
 </header>
-<div class="stat-grid"><div class="stat-card"><span class="stat-num"><span class="naive">0.990</span><span class="arrow">&rarr;</span><span class="honest">0.876</span></span><span class="stat-label">Macro-F1, the paper's random window split vs. whole capture files held out. Same data, same model. Accuracy falls less (0.996 to 0.925) because it hides the rarer classes.</span></div><div class="stat-card"><span class="stat-num"><span class="naive">1st</span><span class="arrow">&rarr;</span><span class="honest">last</span></span><span class="stat-label">LightGBM's rank of 4 models: best on random windows, last on unseen recordings, where a packet-sequence CNN comes first (0.936). The split picks the model.</span></div><div class="stat-card"><span class="stat-num">11%&ndash;20%</span><span class="stat-label">False alarms on new recordings of known traffic at a threshold that promises 5%, when calibrated on random windows (at most 7% on unseen recordings).</span></div><div class="stat-card"><span class="stat-num"><span class="naive">0.749</span><span class="arrow">&rarr;</span><span class="honest">0.504</span></span><span class="stat-label">Macro-F1 on real ISP traffic: a random split of April vs. December. Held-out servers score 0.543.</span></div></div>
+<div class="stat-grid"><div class="stat-card"><span class="stat-num">Macro-F1 drops <span class="keep"><span class="naive">0.990</span><span class="arrow">&rarr;</span><span class="honest">0.876</span></span></span><span class="stat-label">The paper's random window split vs. whole recordings held out. Same data, same model.</span></div><div class="stat-card"><span class="stat-num">LightGBM: <span class="keep"><span class="naive">first</span><span class="arrow">&rarr;</span><span class="honest">last</span></span></span><span class="stat-label">Best of four models on random windows, last on unseen recordings, where a packet-sequence CNN leads.</span></div><div class="stat-card"><span class="stat-num">False alarms <span class="honest keep">2&ndash;4&times;</span> expected</span><span class="stat-label">Thresholds promising 5% deliver 11%&ndash;20% on new recordings of known apps.</span></div><div class="stat-card"><span class="stat-num">Real ISP traffic: <span class="keep"><span class="naive">0.749</span><span class="arrow">&rarr;</span><span class="honest">0.504</span></span></span><span class="stat-label">Macro-F1 from a random split of April vs. the same model in December.</span></div></div>
 <p class="stat-src">Every figure above is read at build time from a
 <code>reports/results_*.json</code> file that a notebook wrote. None is typed in.</p>
 <figure>

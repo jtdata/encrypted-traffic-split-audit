@@ -159,8 +159,10 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
 .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 30px 0 8px; }
 .stat-card { border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 14px;
   background: #fff; }
-.stat-num { display: block; font: 700 27px/1.15 var(--sans); letter-spacing: -.015em;
-  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-num { display: block; font: 700 20px/1.25 var(--sans); letter-spacing: -.015em;
+  font-variant-numeric: tabular-nums; }
+.stat-num .keep { white-space: nowrap; }
+@media (max-width: 1180px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
 .stat-num .naive { color: var(--naive); }
 .stat-num .honest { color: var(--honest); }
 .stat-num .arrow { color: #9AA4B0; font-weight: 400; margin: 0 3px; }
@@ -227,7 +229,10 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
   .hero h1 { font-size: 32px; }
   .hero .lead { font-size: 17px; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .stat-num { font-size: 22px; }
+  .stat-num { font-size: 18px; }
+}
+@media (max-width: 560px) {
+  .stat-grid { grid-template-columns: 1fr; }
   .chapter-grid, .cap-grid, .artifact-grid { grid-template-columns: 1fr; }
 }
 
