@@ -325,8 +325,10 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
 .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 30px 0 8px; }
 .stat-card { border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 14px;
   background: #fff; }
-.stat-num { display: block; font: 700 27px/1.15 var(--sans); letter-spacing: -.015em;
-  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-num { display: block; font: 700 20px/1.25 var(--sans); letter-spacing: -.015em;
+  font-variant-numeric: tabular-nums; }
+.stat-num .keep { white-space: nowrap; }
+@media (max-width: 1180px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
 .stat-num .naive { color: var(--naive); }
 .stat-num .honest { color: var(--honest); }
 .stat-num .arrow { color: #9AA4B0; font-weight: 400; margin: 0 3px; }
@@ -393,7 +395,10 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
   .hero h1 { font-size: 32px; }
   .hero .lead { font-size: 17px; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .stat-num { font-size: 22px; }
+  .stat-num { font-size: 18px; }
+}
+@media (max-width: 560px) {
+  .stat-grid { grid-template-columns: 1fr; }
   .chapter-grid, .cap-grid, .artifact-grid { grid-template-columns: 1fr; }
 }
 
@@ -437,6 +442,10 @@ PAGE_JS = """
 # Numbers for the landing page
 # --------------------------------------------------------------------------
 
+
+#: The micro-F1 the paper reports for its own protocol (Jorgensen et al. 2024).
+#: A published figure, not a result of this project, so it is stated here once.
+PAPER_MICRO_F1 = 0.982
 
 #: Checklist items previewed on the landing page, by their number in
 #: `docs/checklist.md`. Titles are read from that file so the preview cannot
@@ -485,6 +494,7 @@ def headline_numbers(reports: Path = REPORTS, root: Path = ROOT) -> dict[str, fl
     cesnet = r08["headline"]
     checklist = (root / "docs" / "checklist.md").read_text(encoding="utf-8")
     return {
+        "paper_micro": PAPER_MICRO_F1,
         "window_micro": head[("window", "micro_f1")]["mean"],
         "capture_micro": head[("capture", "micro_f1")]["mean"],
         "window_macro": head[("window", "macro_f1")]["mean"],
@@ -495,6 +505,7 @@ def headline_numbers(reports: Path = REPORTS, root: Path = ROOT) -> dict[str, fl
         "capture_best": capture_best,
         "capture_best_macro": ranking[capture_best]["capture_macro_f1"],
         "n_models": len(ranking),
+        "alarm_target": r06["level"],
         "alarm_min": min(alarms),
         "alarm_max": max(alarms),
         "honest_alarm_max": max(honest_alarms),
@@ -856,8 +867,8 @@ def landing_html(pages: list[dict], md: mistune.Markdown, used_figures: set[str]
 
     def pair(a: float, b: float) -> str:
         return (
-            f'<span class="naive">{a:.3f}</span><span class="arrow">&rarr;</span>'
-            f'<span class="honest">{b:.3f}</span>'
+            f'<span class="keep"><span class="naive">{a:.3f}</span>'
+            f'<span class="arrow">&rarr;</span><span class="honest">{b:.3f}</span></span>'
         )
 
     names = {
@@ -867,38 +878,44 @@ def landing_html(pages: list[dict], md: mistune.Markdown, used_figures: set[str]
         "packet_cnn": "a packet-sequence CNN",
     }
     ordinal = {1: "first", 2: "second", 3: "third", 4: "fourth"}
+    words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+
+    def times(rate: float) -> str:
+        """A false-alarm rate as a rounded multiple of the promised rate, in words."""
+        n = round(rate / h["alarm_target"])
+        return words.get(n, str(n))
+
     worst = (
         "last"
         if h["window_best_capture_rank"] == h["n_models"]
         else ordinal[h["window_best_capture_rank"]]
     )
+    lead_name = names[h["window_best"]]
+    lead_name = lead_name[0].upper() + lead_name[1:]
+    low = round(h["alarm_min"] / h["alarm_target"])
+    high = round(h["alarm_max"] / h["alarm_target"])
     stats = "".join(
         [
             stat_card(
-                pair(h["window_macro"], h["capture_macro"]),
-                f"Macro-F1, the paper's random window split vs. whole capture files held "
-                f"out. Same data, same model. Accuracy falls less "
-                f"({h['window_micro']:.3f} to {h['capture_micro']:.3f}) because it hides "
-                f"the rarer classes.",
+                f"Macro-F1 drops {pair(h['window_macro'], h['capture_macro'])}",
+                "The paper's random window split vs. whole recordings held out. "
+                "Same data, same model.",
             ),
             stat_card(
-                '<span class="naive">1st</span><span class="arrow">&rarr;</span>'
-                f'<span class="honest">{worst}</span>',
-                f"{names[h['window_best']][0].upper()}{names[h['window_best']][1:]}'s rank "
-                f"of {h['n_models']} models: best on random windows, {worst} on unseen "
-                f"recordings, where {names[h['capture_best']]} comes first "
-                f"({h['capture_best_macro']:.3f}). The split picks the model.",
+                f'{lead_name}: <span class="keep"><span class="naive">first</span>'
+                f'<span class="arrow">&rarr;</span><span class="honest">{worst}</span></span>',
+                f"Best of {words[h['n_models']]} models on random windows, {worst} on "
+                f"unseen recordings, where {names[h['capture_best']]} leads.",
             ),
             stat_card(
-                f"{h['alarm_min']:.0%}&ndash;{h['alarm_max']:.0%}",
-                f"False alarms on new recordings of known traffic at a threshold that "
-                f"promises 5%, when calibrated on random windows "
-                f"(at most {h['honest_alarm_max']:.0%} on unseen recordings).",
+                f'False alarms <span class="honest keep">{low}&ndash;{high}&times;</span> expected',
+                f"Thresholds promising {h['alarm_target']:.0%} deliver "
+                f"{h['alarm_min']:.0%}&ndash;{h['alarm_max']:.0%} on new recordings "
+                f"of known apps.",
             ),
             stat_card(
-                pair(h["cesnet_random_macro"], h["cesnet_december_macro"]),
-                f"Macro-F1 on real ISP traffic: a random split of April vs. December. "
-                f"Held-out servers score {h['cesnet_server_macro']:.3f}.",
+                f"Real ISP traffic: {pair(h['cesnet_random_macro'], h['cesnet_december_macro'])}",
+                "Macro-F1 from a random split of April vs. the same model in December.",
             ),
         ]
     )
@@ -988,12 +1005,17 @@ for example:</span><ul class="preview">{checks}</ul></a>
   <span class="badge">{SITE_KICKER}</span>
   <h1>{SITE_TITLE}</h1>
   <p class="subtitle">{SITE_SUBTITLE}</p>
-  <p class="lead">A published encrypted-traffic classifier scores 98% by testing on
-  pieces of the same recordings it trained on. Holding out whole recordings costs
-  <strong>{h["macro_gap"]:.3f}</strong> macro-F1, reverses the ranking of model families
-  ({names[h["window_best"]]} goes from first to {worst}; {names[h["capture_best"]]} comes
-  first), and breaks the uncertainty guarantees. A replication on a year of ISP traffic
-  shows the same pattern.</p>
+  <p class="lead">A published VPN traffic classifier reports
+  {h["paper_micro"]:.0%} accuracy, but it was tested on slices of the same recordings it
+  learned from, so part of what it learned was to recognise recordings, not applications.
+  On new traffic it scores lower: <strong>macro-F1</strong>, which weights every traffic
+  type equally so rare ones aren't drowned out, falls from {h["window_macro"]:.2f} to
+  {h["capture_macro"]:.2f}. The model that ranks first in the published test ranks
+  {worst} on new recordings. And its <strong>uncertainty guarantee</strong>, a threshold
+  meant to flag unfamiliar traffic while raising false alarms on only
+  {h["alarm_target"]:.0%} of familiar traffic, raises them on
+  {h["alarm_min"]:.0%}&ndash;{h["alarm_max"]:.0%}: {times(h["alarm_min"])} to
+  {times(h["alarm_max"])} times the promised rate.</p>
   <div class="cta">
     <a class="btn primary" href="{first}.html">Read the case study</a>
     <a class="btn" href="checklist.html">The {h["n_checks"]}-point checklist</a>
