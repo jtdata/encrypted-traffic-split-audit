@@ -23,4 +23,5 @@ Supersede it with a new record and link both ways.
 | [0014](0014-reimplemented-features-for-perturbation.md) | Perturbation tests recompute the paper's features from packets | Accepted | 2026-12-04 |
 | [0015](0015-cesnet-engine-pandas-duckdb.md) | CESNET-TLS-Year22 sampled per period with DataZoo, processed in pandas and DuckDB | Accepted | 2026-12-07 |
 | [0016](0016-cesnet-model-and-grouping.md) | Notebook 08 groups by server address and uses a packet-and-flow CNN | Accepted | 2026-12-07 |
-| [0017](0017-site-reuses-churn-builder.md) | The case-study site reuses the churn project's builder and CI pipeline | Accepted | 2026-12-08 |
+| [0017](0017-site-reuses-churn-builder.md) | The case-study site reuses the churn project's builder and CI pipeline | Accepted (decision 3 superseded by 0018) | 2026-12-08 |
+| [0018](0018-own-title-and-framing.md) | The project has its own title and framing, not the churn project's series title | Proposed | 2026-12-09 |

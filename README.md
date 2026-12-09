@@ -1,9 +1,11 @@
-# Why random splits lie about encrypted traffic
+# Same traffic, different split
 
-A split-protocol audit of VPN traffic classification: how much of the accuracy
-reported for encrypted-traffic classifiers comes from recognising recordings
-the model has already seen, and which models and uncertainty methods hold up on
-recordings it has not.
+**Re-testing a published VPN traffic classifier on recordings it has never
+seen.** How much of the
+accuracy reported for classifying VPN traffic comes from recognising
+recordings the model has already seen, and what the gap costs a security
+team: the model it picks, the false-alarm rate it is promised, and what
+padding, timing jitter and a year of drift do once it is deployed.
 
 By [JT Moeller](https://github.com/jtdata).
 
@@ -65,10 +67,12 @@ whole C2 class, held out in turn, three splits each. Copied from
 
 ### What survives padding and jitter?
 
-Retrained on traffic padded to 1500 bytes (the paper's test), LightGBM's
-macro-F1 on unseen recordings moves from 0.881 to 0.862: the paper's
-claim holds. Trained on clean traffic and then tested on changed traffic,
-macro-F1 on unseen recordings is:
+The paper's padding claim holds, but only for a model retrained on padded
+traffic. **Retrained on traffic padded to 1500 bytes, LightGBM's macro-F1 on
+unseen recordings moves from 0.881 to 0.862. The same LightGBM trained on
+clean traffic and then given padded traffic falls to 0.680.** A deployed
+model meets the change before anyone retrains it. Trained on clean traffic
+and tested on changed traffic, macro-F1 on unseen recordings is:
 
 | Model | Clean | Jitter up to 10 ms | Jitter up to 50 ms | Padded to 1500 B |
 |---|---|---|---|---|
@@ -93,7 +97,9 @@ packet-and-flow CNN trained on April:
 | December (eight months on) | 0.641 | 0.504 (0.492 to 0.516) |
 
 A random split of one month says what the model does for about a month on
-servers it already knows. Copied from `reports/results_08.json`, written by
+servers it already knows. A model trained in January instead collapses
+after March: the dataset's flow exporter changed in week 10, which shifted
+the inputs without any change in the traffic. Copied from `reports/results_08.json`, written by
 `notebooks/08_generalisation`.
 
 ## Reproducing
@@ -103,10 +109,13 @@ Windows, PowerShell, with [uv](https://docs.astral.sh/uv/) installed:
 ```powershell
 uv sync
 .\make.ps1 setup
-.\make.ps1 data     # downloads ~1.06 GB from MIT LL, then builds the cached tables (~6 GB RAM once)
+# downloads ~1.06 GB from MIT LL, then builds the cached tables (~6 GB RAM once)
+.\make.ps1 data
 .\make.ps1 test
-.\make.ps1 nb       # or run each notebook in Jupyter, then .\make.ps1 collect
-.\make.ps1 site     # renders reports\_site, the case-study site
+# or run each notebook in Jupyter, then .\make.ps1 collect
+.\make.ps1 nb
+# renders reports\_site, the case-study site
+.\make.ps1 site
 ```
 
 ## How the repo is organised

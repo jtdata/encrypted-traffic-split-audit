@@ -52,8 +52,11 @@ REPORTS = ROOT / "reports"
 SITE = ROOT / "reports" / "_site"
 TEMPLATES = Path(__file__).resolve().parent / "site_template"
 
-SITE_TITLE = "Why random splits lie about encrypted traffic"
-SITE_KICKER = "Model validation case study"
+SITE_TITLE = "Same traffic, different split"
+SITE_SUBTITLE = "Re-testing a published VPN traffic classifier on recordings it has never seen"
+SITE_KICKER = "Security ML audit"
+#: The earlier portfolio project, linked once in the footer as a companion piece.
+COMPANION = ("Why random splits lie about churn", "https://jtdata.github.io/why-random-splits-lie/")
 SITE_URL = "https://jtdata.github.io/encrypted-traffic-split-audit"
 REPO_URL = "https://github.com/jtdata/encrypted-traffic-split-audit"
 
@@ -80,8 +83,8 @@ AUTHOR = {
 #: notebooks, never from this file.
 CHAPTERS = [
     {
-        "title": "The illusion",
-        "sub": "The benchmark and what is behind it",
+        "title": "The published claim",
+        "sub": "The benchmark, the sessions behind it, and the paper's number reproduced",
         "slugs": ["00_problem_definition", "01_sessions_behind_the_windows", "02_paper_protocol"],
         "blurb": (
             "State the paper's claim and what a deployed classifier would face. "
@@ -91,8 +94,8 @@ CHAPTERS = [
         "figure": "sessions_behind_windows.png",
     },
     {
-        "title": "The mechanism and the gap",
-        "sub": "Recording fingerprints and the honest score",
+        "title": "Why windows leak",
+        "sub": "Why random windows leak, and the score on unseen recordings",
         "slugs": ["03_recording_fingerprints", "04_the_gap"],
         "blurb": (
             "Show why a random window split flatters the model: windows of one "
@@ -100,31 +103,33 @@ CHAPTERS = [
             "hold out connections and whole recordings and measure the gap, with "
             "intervals that resample recordings."
         ),
-        "figure": "the_gap.png",
+        "figure": "recording_identification.png",
     },
     {
-        "title": "Beyond accuracy",
-        "sub": "Models, uncertainty and robustness",
+        "title": "What it costs a security team",
+        "sub": "Model choice, false-alarm rates and evasion",
         "slugs": [
             "05_models_under_honest_splits",
             "06_knowing_when_it_does_not_know",
             "07_robustness",
         ],
         "blurb": (
-            "Ask which model families hold up on unseen recordings, whether the "
-            "paper's uncertainty scores flag traffic the model has never seen, and "
-            "what padding and timing jitter do before and after deployment."
+            "Ask which model a team would pick from each split, whether a false-alarm "
+            "rate promised at calibration survives new recordings, and what padding "
+            "and timing jitter, the cheapest evasions, do to a deployed model."
         ),
         "figure": "models_gap.png",
     },
     {
-        "title": "Generalisation",
-        "sub": "Real ISP traffic over a year",
+        "title": "On a real network",
+        "sub": "A year of ISP backbone traffic",
         "slugs": ["08_generalisation"],
         "blurb": (
             "Repeat the comparison on CESNET backbone traffic with 180 services: a "
-            "random split against held-out servers and against later months, "
-            "including what a change in the data pipeline does."
+            "random split against held-out servers and against later months. A model "
+            "trained in January collapses after March, when the ISP changed how its "
+            "flow records were exported: drift that comes from the pipeline, not the "
+            "traffic."
         ),
         "figure": "cesnet_drift.png",
     },
@@ -311,6 +316,7 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
   text-transform: uppercase; color: var(--accent); background: var(--finding-bg);
   border: 1px solid #CFE0FB; border-radius: 99px; padding: 4px 12px; }
 .hero h1 { font-size: 44px; line-height: 1.1; letter-spacing: -.022em; margin: 16px 0 14px; }
+.hero .subtitle { font-size: 21px; line-height: 1.4; color: #36414E; margin: -6px 0 14px; font-weight: 500; }
 .hero .lead { font-size: 19px; line-height: 1.55; color: #36414E; max-width: 760px; margin: 0; }
 .hero .lead strong { color: var(--ink); }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
@@ -362,6 +368,8 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
 .artifact:hover { border-color: var(--accent); }
 .artifact b { display: block; font-size: 15.5px; margin-bottom: 3px; }
 .artifact span { font-size: 13.5px; color: var(--muted); line-height: 1.5; display: block; }
+.artifact ul.preview { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+.byline.companion { margin-top: 6px; border-top: none; padding-top: 0; }
 #site-main .landing .md-page { max-width: none; padding: 0; margin: 0; }
 .landing .md-page h2 { font-size: 21px; }
 .byline { border-top: 1px solid var(--rule); margin-top: 44px; padding-top: 18px;
@@ -428,6 +436,22 @@ PAGE_JS = """
 # --------------------------------------------------------------------------
 # Numbers for the landing page
 # --------------------------------------------------------------------------
+
+
+#: Checklist items previewed on the landing page, by their number in
+#: `docs/checklist.md`. Titles are read from that file so the preview cannot
+#: drift from the checklist itself.
+CHECKLIST_PREVIEW = (1, 3, 7)
+
+
+def checklist_preview(root: Path = ROOT) -> list[str]:
+    """The titles of the previewed checklist items, read from the checklist."""
+    text = (root / "docs" / "checklist.md").read_text(encoding="utf-8")
+    titles = dict(re.findall(r"^## (\d+)\. (.+)$", text, flags=re.M))
+    missing = [n for n in CHECKLIST_PREVIEW if str(n) not in titles]
+    if missing:
+        raise KeyError(f"checklist items {missing} not found in docs/checklist.md")
+    return [titles[str(n)] for n in CHECKLIST_PREVIEW]
 
 
 def headline_numbers(reports: Path = REPORTS, root: Path = ROOT) -> dict[str, float | int]:
@@ -851,14 +875,19 @@ def landing_html(pages: list[dict], md: mistune.Markdown, used_figures: set[str]
     stats = "".join(
         [
             stat_card(
-                pair(h["window_micro"], h["capture_micro"]),
-                "Micro-F1 (accuracy), the paper's random window split vs. whole capture "
-                "files held out. Same data, same model.",
+                pair(h["window_macro"], h["capture_macro"]),
+                f"Macro-F1, the paper's random window split vs. whole capture files held "
+                f"out. Same data, same model. Accuracy falls less "
+                f"({h['window_micro']:.3f} to {h['capture_micro']:.3f}) because it hides "
+                f"the rarer classes.",
             ),
             stat_card(
-                pair(h["window_macro"], h["capture_macro"]),
-                f"Macro-F1, the same comparison. Every class counts equally, so the "
-                f"rarer classes show the {h['macro_gap']:.3f} the accuracy hides.",
+                '<span class="naive">1st</span><span class="arrow">&rarr;</span>'
+                f'<span class="honest">{worst}</span>',
+                f"{names[h['window_best']][0].upper()}{names[h['window_best']][1:]}'s rank "
+                f"of {h['n_models']} models: best on random windows, {worst} on unseen "
+                f"recordings, where {names[h['capture_best']]} comes first "
+                f"({h['capture_best_macro']:.3f}). The split picks the model.",
             ),
             stat_card(
                 f"{h['alarm_min']:.0%}&ndash;{h['alarm_max']:.0%}",
@@ -904,6 +933,9 @@ def landing_html(pages: list[dict], md: mistune.Markdown, used_figures: set[str]
         return f'<a href="{slug}.html">{text} &rarr;</a>' if slug in by_slug else ""
 
     capabilities = f"""<ul class="cap-grid">
+<li><b>Reproducing a published result</b>The paper's number is reproduced under its own
+protocol before anything is changed, so every later gap is measured against a result that
+was confirmed, not assumed. {link("02_paper_protocol", "The paper's protocol")}</li>
 <li><b>Data forensics</b>The released windows carry no connection or recording IDs; they
 are recovered from the raw packets and linked back to the features, with an independent
 check on the match. {link("01_sessions_behind_the_windows", "Sessions behind the windows")}</li>
@@ -916,24 +948,26 @@ forward split, and intervals that resample recordings rather than rows.
 <li><b>Fair model comparison</b>Gradient boosting, the paper's prototypical network, a
 softmax control and a packet-sequence CNN on identical splits, none tuned, with paired
 intervals. {link("05_models_under_honest_splits", "Models under honest splits")}</li>
-<li><b>Uncertainty that holds up</b>Out-of-distribution detection and conformal prediction
-tested per held-out application, with calibration drawn two ways to show what the guarantee
-depends on. {link("06_knowing_when_it_does_not_know", "Knowing when it does not know")}</li>
-<li><b>Robustness and replication</b>A reimplementation of the dataset's feature pipeline to
-test padding and jitter, and a replication on a year of ISP traffic with a split by server
-and by month. {link("08_generalisation", "Generalisation")}</li>
-<li><b>Scientific honesty</b>The paper's padding claim is reproduced and holds; results that
-changed when a case was added are reported as changed.
-{link("07_robustness", "Robustness")}</li>
+<li><b>Alert-rate calibration</b>Out-of-distribution detection and conformal prediction
+tested per held-out application, framed as the false-alarm rate an analyst was promised
+against the one they would get. {link("06_knowing_when_it_does_not_know", "Knowing when it does not know")}</li>
+<li><b>Thinking like an evader</b>A reimplementation of the dataset's feature pipeline to
+apply padding and timing jitter, the cheapest changes an adversary or a VPN update makes,
+before and after retraining. {link("07_robustness", "Robustness")}</li>
+<li><b>Pipeline forensics and drift</b>A year of ISP traffic split by server and by month,
+and a collapse traced to a change in the flow exporter rather than in the traffic.
+{link("08_generalisation", "Generalisation")}</li>
 <li><b>Engineering rigour</b>A tested <code>src</code> package ({h["n_test_modules"]} test
 modules), a locked <code>uv</code> environment, {h["n_adrs"]} decision records, cached
 long runs keyed on code and settings, MLflow tracking and DuckDB for the larger dataset.
 {link("decisions", "Decision records")}</li>
 </ul>"""
 
+    checks = "".join(f"<li>{c}</li>" for c in checklist_preview())
     artifacts = f"""<div class="artifact-grid">
 <a class="artifact" href="checklist.html"><b>The {h["n_checks"]}-point checklist</b>
-<span>Validating an encrypted-traffic classifier. Each check names the failure it catches.</span></a>
+<span>Validating an encrypted-traffic classifier. Each check names the failure it catches,
+for example:</span><ul class="preview">{checks}</ul></a>
 <a class="artifact" href="decisions.html"><b>Decision records</b>
 <span>{h["n_adrs"]} ADRs: what was chosen, what it closed off, and why.</span></a>
 <a class="artifact" href="{REPO_URL}"><b>Source and reproduction</b>
@@ -953,6 +987,7 @@ long runs keyed on code and settings, MLflow tracking and DuckDB for the larger 
 <header class="hero">
   <span class="badge">{SITE_KICKER}</span>
   <h1>{SITE_TITLE}</h1>
+  <p class="subtitle">{SITE_SUBTITLE}</p>
   <p class="lead">A published encrypted-traffic classifier scores 98% by testing on
   pieces of the same recordings it trained on. Holding out whole recordings costs
   <strong>{h["macro_gap"]:.3f}</strong> macro-F1, reverses the ranking of model families
@@ -989,6 +1024,9 @@ long runs keyed on code and settings, MLflow tracking and DuckDB for the larger 
 default on every page, so the argument and the charts lead.</p>
 <div class="chapter-grid">{"".join(cards)}</div>
 
+<h2 id="summary">The argument in full</h2>
+<div class="md-page">{readme_html}</div>
+
 <h2>What this project demonstrates</h2>
 <p class="h2sub">The skills the work exercises, each linked to where it is done.</p>
 {capabilities}
@@ -997,11 +1035,11 @@ default on every page, so the argument and the charts lead.</p>
 <p class="h2sub">The parts worth taking away even if you never run the code.</p>
 {artifacts}
 
-<h2 id="summary">The argument in full</h2>
-<div class="md-page">{readme_html}</div>
-
 <p class="byline">Built by <strong>{AUTHOR["name"]}</strong>, {AUTHOR["role"].lower()}.
 {byline_links}</p>
+<p class="byline companion">Companion project: <a href="{COMPANION[1]}">{COMPANION[0]}</a>,
+the same validation discipline applied to leakage across time rather than across
+recordings.</p>
 </div>"""
 
 

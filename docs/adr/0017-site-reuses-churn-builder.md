@@ -1,6 +1,6 @@
 # ADR-0017: The case-study site reuses the churn project's builder and CI pipeline
 
-- **Status:** Accepted
+- **Status:** Accepted; decision 3 superseded by [ADR-0018](0018-own-title-and-framing.md)
 - **Date:** 2026-12-08
 - **Deciders:** JT Moeller
 
